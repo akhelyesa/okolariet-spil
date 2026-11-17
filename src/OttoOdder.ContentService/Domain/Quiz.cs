@@ -10,4 +10,11 @@ public class Quiz
 
     public List<Question> Questions { get; set;} = [];
 
+
+    public Quiz(string title, bool isActive)
+    {
+        Title = title;
+        IsActive = isActive;
+    }
+
 }

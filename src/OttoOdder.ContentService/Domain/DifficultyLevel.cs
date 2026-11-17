@@ -1,5 +1,8 @@
 namespace OttoOdder.ContentService.Domain;
 
-public class DifficultyLevel
+public enum DifficultyLevel
 {
+    Easy,
+    Medium,
+    Hard
 }

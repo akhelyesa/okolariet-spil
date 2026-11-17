@@ -11,5 +11,13 @@ public class Question
     public string FactText { get; set; } = "";
 
     public List<Answer> Answers { get; set; } = [];
+
+
+    public Question(Guid quizId, string text, string factText)
+    {
+        QuizId = quizId;
+        Text = text;
+        FactText = factText;
+    }
     
 }
