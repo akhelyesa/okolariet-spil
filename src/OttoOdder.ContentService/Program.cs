@@ -1,8 +1,14 @@
+using OttoOdder.ContentService.Application.Interfaces;
+using OttoOdder.ContentService.Application.Services;
+using OttoOdder.ContentService.Infrastructure.Repositories;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+
+builder.Services.AddSingleton<IQuizRepository, QuizRepository>();
+builder.Services.AddScoped<QuizService>();
 
 var app = builder.Build();
 
