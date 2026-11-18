@@ -9,6 +9,8 @@ builder.Services.AddControllers();
 
 builder.Services.AddSingleton<IQuizRepository, QuizRepository>();
 builder.Services.AddScoped<QuizService>();
+builder.Services.AddSingleton<IQuizSessionRepository, QuizSessionRepository>();
+builder.Services.AddScoped<QuizPlayService>();
 
 var app = builder.Build();
 
