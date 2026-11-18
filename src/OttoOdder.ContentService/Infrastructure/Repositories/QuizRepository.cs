@@ -58,4 +58,9 @@ public class QuizRepository : IQuizRepository
         return Task.CompletedTask;
     }
 
+    public Task<List<Quiz>> GetAllAsync() => throw new NotImplementedException();
+    public Task<Quiz?> GetByIdAsync(Guid id) => throw new NotImplementedException();
+    public Task AddAsync(Quiz quiz) => throw new NotImplementedException();
+    public Task UpdateAsync(Quiz quiz) => throw new NotImplementedException();
+    public Task DeleteAsync(Guid id) => throw new NotImplementedException();
 }
