@@ -10,20 +10,28 @@ public class QuizPlayServiceTests
     public async Task SelectAnswerAsync_SavesSelectedAnswer()
     {
         // Arrange
+        var quizzes = new FakeQuizRepository();
+        var quiz = new Quiz("Affald", true, DifficultyLevel.Easy);  
+        var question = new Question(quiz.Id, "Hvad er genbrug?", "Genbrug er at bruge tingen igen");
+        var right = new Answer(question.Id, "Bruge tingen igen", true);
+        var wrong = new Answer(question.Id, "Smide i naturen", false);
+        question.Answers.Add(right);
+        question.Answers.Add(wrong);
+        quiz.Questions.Add(question);
+        quizzes.Quizzes.Add(quiz.Id, quiz);
+        
         var repository = new FakeQuizSessionRepository();
-        var session = new QuizSession(Guid.NewGuid(), DateTime.UtcNow);
+        var session = new QuizSession(quiz.Id, DateTime.UtcNow);
         repository.Sessions.Add(session.Id, session);
-        var service = new QuizPlayService(repository, new FakeQuizRepository());
-        var questionId = Guid.NewGuid();
-        var answerId = Guid.NewGuid();
+        var service = new QuizPlayService(repository, quizzes);
 
         // Act
-        await service.SelectAnswerAsync(session.Id, questionId, answerId);
+        await service.SelectAnswerAsync(session.Id, question.Id, wrong.Id);
 
         // Assert
-        Assert.True(repository.WasSaved);
+        Assert.True(repository.WasSaved);       
         var saved = Assert.Single(session.SelectedAnswers);
-        Assert.Equal(answerId, saved.AnswerId);
+        Assert.Equal(wrong.Id, saved.AnswerId);
     }
 
     [Fact]
@@ -127,6 +135,35 @@ public class QuizPlayServiceTests
 
         // Assert
         Assert.Null(next);
+    }
+
+    [Fact]
+    public async Task SelectAnswerAsync_WrongChoice_ReturnsFeedback()
+    {
+        // Arrange
+        var quizzes = new FakeQuizRepository();
+        var quiz = new Quiz("Affald", true, DifficultyLevel.Easy);
+        var question = new Question(quiz.Id, "Hvad er genbrug?", "Genbrug er at bruge tingen igen");
+        var right = new Answer(question.Id, "Bruge tingen igen", true);
+        var wrong = new Answer(question.Id, "Smide i naturen", false);
+        question.Answers.Add(right);
+        question.Answers.Add(wrong);
+        quiz.Questions.Add(question);
+        quizzes.Quizzes.Add(quiz.Id, quiz);
+
+        var sessions = new FakeQuizSessionRepository();
+        var session = new QuizSession(quiz.Id, DateTime.UtcNow);
+        sessions.Sessions.Add(session.Id, session);
+
+        var service = new QuizPlayService(sessions, quizzes);
+
+        // Act
+        var feedback = await service.SelectAnswerAsync(session.Id, question.Id, wrong.Id);
+
+        // Assert
+        Assert.False(feedback.GuestWasRight);
+        Assert.Equal(right.Text, feedback.RightAnswerText);
+        Assert.Equal(question.FactText, feedback.FactText);
     }
 
     private class FakeQuizSessionRepository : IQuizSessionRepository

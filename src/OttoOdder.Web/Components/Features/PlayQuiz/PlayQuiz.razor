@@ -1,0 +1,127 @@
+@page "/play/{QuizId:guid}"
+@rendermode InteractiveServer
+@using OttoOdder.Web.ApiClients
+@inject ContentApiClient ContentApi
+@inject NavigationManager Navigation
+
+<PageTitle>Quiz</PageTitle>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p>@errorMessage</p>
+    <button type="button" @onclick="GoHome">Tilbage</button>
+}
+else if (isFinished)
+{
+    <p>Quizzen er færdig</p>
+    <button type="button" @onclick="GoHome">Tilbage</button>
+}
+else if (currentQuestion == null)
+{
+    <p>Henter spørgsmål...</p>
+}
+else
+{
+    <h2>@currentQuestion.Text</h2>
+
+    @if (feedback is null)
+    {
+        @foreach (var answer in currentQuestion.Answers)
+        {
+            <button type="button" disabled="@isBusy" @onclick="() => SelectAnswerAsync(answer.Id)">
+                @answer.Text
+            </button>
+        }
+    }
+    else
+    {
+        <p style="color: @( feedback.GuestWasRight ? "green" : "red" )">
+            @(feedback.GuestWasRight ? "✓ Rigtigt" : "✗ Forkert")
+        </p>
+        <p><strong>Rigtigt svar:</strong> @feedback.RightAnswerText</p>
+        <p>@feedback.FactText</p>
+        <button type="button" @onclick="NextAsync">Næste</button>
+    }
+}
+
+@code {
+    [Parameter]
+    public Guid QuizId { get; set; }
+
+    private Guid sessionId;
+    private PlayQuestionDto? currentQuestion;
+    private PlayFeedbackDto? feedback;
+    private bool isFinished;
+    private bool isBusy;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            sessionId = await ContentApi.StartSessionAsync(QuizId);
+            currentQuestion = await ContentApi.GetNextQuestionAsync(sessionId);
+
+            if (currentQuestion == null)
+            {
+                isFinished = true;
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Kunne ikke starte quizzen.";
+        }
+    }
+
+    private async Task SelectAnswerAsync(Guid answerId)
+    {
+        if (currentQuestion == null || isBusy)
+        {
+            return;
+        }
+
+        isBusy = true;
+
+        try
+        {
+            feedback = await ContentApi.SelectAnswerAsync(sessionId, currentQuestion.Id, answerId);
+        }
+        catch (Exception)
+        {
+            errorMessage = "Kunne ikke gemme svaret.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task NextAsync()
+    {
+        isBusy = true;
+
+        try
+        {
+            feedback = null;
+            currentQuestion = await ContentApi.GetNextQuestionAsync(sessionId);
+
+            if (currentQuestion == null)
+            {
+                isFinished = true;
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Kunne ikke hente næste spørgsmål.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void GoHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+}
