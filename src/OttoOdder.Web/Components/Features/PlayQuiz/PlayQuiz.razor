@@ -1,3 +1,96 @@
-@page "/play"
+@page "/play/{QuizId:guid}"
+@rendermode InteractiveServer
+@using OttoOdder.Web.ApiClients
+@inject ContentApiClient ContentApi
+@inject NavigationManager Navigation
 
 <PageTitle>Quiz</PageTitle>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p>@errorMessage</p>
+    <button type="button" @onclick="GoHome">Tilbage</button>
+}
+else if (isFinished)
+{
+    <p>Quizzen er færdig</p>
+    <button type="button" @onclick="GoHome">Tilbage</button>
+}
+else if (currentQuestion == null)
+{
+    <p>Henter spørgsmål...</p>
+}
+else
+{
+    <h2>@currentQuestion.Text</h2>
+
+    @foreach (var answer in currentQuestion.Answers)
+    {
+        <button type="button" disabled="@isBusy" @onclick="() => SelectAnswerAsync(answer.Id)">
+            @answer.Text
+        </button>
+    }
+}
+
+@code {
+    [Parameter]
+    public Guid QuizId { get; set; }
+
+    private Guid sessionId;
+    private PlayQuestionDto? currentQuestion;
+    private bool isFinished;
+    private bool isBusy;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            sessionId = await ContentApi.StartSessionAsync(QuizId);
+            currentQuestion = await ContentApi.GetNextQuestionAsync(sessionId);
+
+            if (currentQuestion == null)
+            {
+                isFinished = true;
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Kunne ikke starte quizzen.";
+        }
+    }
+
+    private async Task SelectAnswerAsync(Guid answerId)
+    {
+        if (currentQuestion == null || isBusy)
+        {
+            return;
+        }
+
+        isBusy = true;
+
+        try
+        {
+            await ContentApi.SelectAnswerAsync(sessionId, currentQuestion.Id, answerId);
+            currentQuestion = await ContentApi.GetNextQuestionAsync(sessionId);
+
+            if (currentQuestion == null)
+            {
+                isFinished = true;
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Kunne ikke gemme svaret.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private void GoHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

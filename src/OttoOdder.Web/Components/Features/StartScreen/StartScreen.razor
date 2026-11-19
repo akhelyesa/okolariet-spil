@@ -1,5 +1,8 @@
 @page "/"
-@inject StartScreenService StartScreenService
+@rendermode InteractiveServer
+@using OttoOdder.Web.ApiClients
+@inject ContentApiClient ContentApi
+@inject NavigationManager Navigation
 
 <PageTitle>GenbrugsByen</PageTitle>
 
@@ -13,25 +16,25 @@
 
         @if (cards.Count > 0)
         {
-            <button class="knap rod" style="--x:476;--y:191" type="button">
+            <button class="knap rod" style="--x:476;--y:191" type="button" @onclick="() => OpenCard(cards[0])">
                 @cards[0].Title
             </button>
         }
         @if (cards.Count > 1)
         {
-            <button class="knap graa" style="--x:703;--y:191" type="button">
+            <button class="knap graa" style="--x:703;--y:191" type="button" @onclick="() => OpenCard(cards[1])">
                 @cards[1].Title
             </button>
         }
         @if (cards.Count > 2)
         {
-            <button class="knap graa" style="--x:476;--y:272" type="button">
+            <button class="knap graa" style="--x:476;--y:272" type="button" @onclick="() => OpenCard(cards[2])">
                 @cards[2].Title
             </button>
         }
         @if (cards.Count > 3)
         {
-            <button class="knap rod" style="--x:703;--y:272" type="button">
+            <button class="knap rod" style="--x:703;--y:272" type="button" @onclick="() => OpenCard(cards[3])">
                 @cards[3].Title
             </button>
         }
@@ -39,16 +42,21 @@
 </div>
 
 @code {
-    private List<(string Title, string Description)> cards = [];
+    private List<(Guid Id, string Title)> cards = [];
 
     protected override async Task OnInitializedAsync()
     {
-        var quizzes = await StartScreenService.GetQuizzesAsync();
+        var quizzes = await ContentApi.GetAllAsync();
 
-        cards =
-        [
-            .. quizzes.Select(q => (q.Title, q.Description)),
-            .. StartScreenService.GetInformation().Select(i => (i.Title, i.Description))
-        ];
+        cards = quizzes
+            .Where(q => q.IsActive)
+            .Take(4)
+            .Select(q => (q.Id, q.Title))
+            .ToList();
+    }
+
+    private void OpenCard((Guid Id, string Title) card)
+    {
+        Navigation.NavigateTo($"/play/{card.Id}");
     }
 }
