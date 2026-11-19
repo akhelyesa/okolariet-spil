@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using OttoOdder.Web.Models;
 
 namespace OttoOdder.Web.ApiClients;
 
@@ -41,6 +43,14 @@ public class ContentApiClient
             new { questionId, answerId });
         response.EnsureSuccessStatusCode();
     }
+
+    public async Task<List<QuizSummaryDto>> GetAllQuizzesAsync()
+    {
+        var quizzes = await _http.GetFromJsonAsync<List<QuizSummaryDto>>("api/admin/quizzes");
+
+        return quizzes ?? []; // ?? [] betyder at den returnerer en tom liste, hvis værdien er null.
+    }
+
 }
 
 public record StartSessionResponse(Guid SessionId);
