@@ -8,11 +8,24 @@
 @if (_question is not null)
 {
     <p>@_question.Text</p>
-    @foreach (var answer in _question.Answers)
+
+    @if (_feedback is null)
     {
-        <button type="button" @onclick="() => Select(answer.Id)">
-            @answer.Text
-        </button>
+        @foreach (var answer in _question.Answers)
+        {
+            <button type="button" @onclick="() => Select(answer.Id)">
+                @answer.Text
+            </button>
+        }
+    }
+    else
+    {
+        <p style="color: @( _feedback.GuestWasRight ? "green" : "red" )">
+            @(_feedback.GuestWasRight ? "✓ Rigtigt" : "✗ Forkert")
+        </p>
+        <p><strong>Rigtigt svar:</strong> @_feedback.RightAnswerText</p>
+        <p>@_feedback.FactText</p>
+        <button type="button" @onclick="Next">Næste</button>
     }
 }
 else if (_done)
@@ -25,6 +38,7 @@ else if (_done)
 
     private Guid _sessionId;
     private PlayQuestionDto? _question;
+    private PlayFeedbackDto? _feedback;
     private bool _done;
 
     protected override async Task OnInitializedAsync()
@@ -41,7 +55,12 @@ else if (_done)
             return;
         }
 
-        await Content.SelectAnswerAsync(_sessionId, _question.Id, answerId);
+        _feedback = await Content.SelectAnswerAsync(_sessionId, _question.Id, answerId);
+    }
+
+    private async Task Next()
+    {
+        _feedback = null;
         _question = await Content.GetNextQuestionAsync(_sessionId);
         _done = _question is null;
     }
