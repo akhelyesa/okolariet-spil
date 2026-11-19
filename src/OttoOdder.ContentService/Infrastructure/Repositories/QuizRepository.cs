@@ -1,60 +1,145 @@
 using OttoOdder.ContentService.Application.Interfaces;
 using OttoOdder.ContentService.Domain;
-using System.Collections.Concurrent;
+using OttoOdder.ContentService.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace OttoOdder.ContentService.Infrastructure.Repositories;
 
-// Midlertidigt til test uden DB
+
 public class QuizRepository : IQuizRepository
 {
-    // ConcurrentDictionary bruges til at simulere en database, hvor quizzerne gemmes i hukommelsen. Dette er kun til testformål og bør erstattes med en rigtig database i produktionen.
-    private readonly ConcurrentDictionary<Guid, Quiz> quizzes = new ();
+    private readonly ContentDbContext _context;
+
+    public QuizRepository(ContentDbContext context)
+    {
+        _context = context;
+    }
 
     public Task<List<Quiz>> GetAllAsync()
     {
-        var result = quizzes.Values
-            .OrderBy(q => q.Title)
-            .ToList();
-        return Task.FromResult(result); // Returnerer en liste af quizzer sorteret efter titel.
-
+        return _context.Quizzes
+        .AsNoTracking()
+        .OrderBy(q => q.Title)
+        .ToListAsync();
     }
 
-    public Task<Quiz?> GetByIdAsync(Guid id)
+    public Task<Quiz?> GetByIdAsync(Guid Id)
     {
-        quizzes.TryGetValue(id, out var quiz);
-        return Task.FromResult(quiz); // Returnerer quizzen med det angivne id, hvis den findes, ellers returneres null.
+        return _context.Quizzes
+        .AsNoTracking()
+        .Include(q => q.Questions)
+        .ThenInclude(q => q.Answers)
+        .SingleOrDefaultAsync(q => q.Id == Id);
     }
 
-    public Task AddAsync(Quiz quiz)
+    public async Task AddAsync(Quiz quiz)
     {
-        // Tjekker om quizzen allerede findes i "databasen".
-        if(!quizzes.TryAdd(quiz.Id, quiz))
-        {
-            throw new InvalidOperationException($"Quiz med id {quiz.Id} findes allerede."); // Kaster en undtagelse, hvis quizzen allerede findes i "databasen".
-
-        }
-        return Task.CompletedTask; // Returnerer en fuldført Task, da operationen er synkron.
+        _context.Quizzes.Add(quiz);
+        await _context.SaveChangesAsync();
     }
 
-    public Task UpdateAsync(Quiz quiz)
+    public async Task UpdateAsync(Quiz quiz)
     {
-        if(!quizzes.TryGetValue(quiz.Id, out var existingQuiz))
+        var existingQuiz = await _context.Quizzes
+            .Include(q => q.Questions)
+            .ThenInclude(q => q.Answers)
+            .SingleOrDefaultAsync(q => q.Id == quiz.Id);
+
+        if(existingQuiz == null)
         {
-            throw new KeyNotFoundException($"Quiz med id {quiz.Id} findes ikke."); // Kaster en undtagelse, hvis quizzen ikke findes i "databasen".
+            throw new KeyNotFoundException($"Quiz med Id {quiz.Id} findes ikke.");
         }
-        if(!quizzes.TryUpdate(quiz.Id, quiz, existingQuiz))
+
+        if (quiz.Questions.Count != existingQuiz.Questions.Count)
         {
-            throw new InvalidOperationException($"Quiz med id {quiz.Id} kunne ikke opdateres."); // Kaster en undtagelse, hvis quizzen ikke kunne opdateres i "databasen".
+            throw new ArgumentException("Send alle eksisterende spørgsmål ved redigering.");
         }
-        return Task.CompletedTask;
+
+        if (quiz.Questions.Select(q => q.Id).Distinct().Count()
+        != quiz.Questions.Count)
+        {
+            throw new ArgumentException($"Der er duplikerede spørgsmål i quizzen med Id {quiz.Id}.");
+        }
+
+        foreach (var question in quiz.Questions)
+        {
+            var existingQuestion = existingQuiz.Questions
+            .SingleOrDefault(q => q.Id == question.Id);
+
+            if(existingQuestion == null)
+            {
+                throw new ArgumentException($"Spørgsmål med Id {question.Id} findes ikke.");
+            }
+
+            if (question.Answers.Count != existingQuestion.Answers.Count)
+            {
+            throw new ArgumentException("Send alle eksisterende svarmuligheder ved redigering.");
+            }
+
+            foreach (var answer in question.Answers)
+            {
+                if(!existingQuestion.Answers.Any(a => a.Id == answer.Id))
+                {
+                    throw new ArgumentException($"Svar med Id {answer.Id} findes ikke.");
+                }
+            }
+
+            if(question.Answers.Select(a => a.Id).Distinct().Count() != question.Answers.Count)
+            {
+                throw new ArgumentException($"Der er duplikerede svarmuligheder i spørgsmålet med Id {question.Id}.");
+            }
+        }
+
+        existingQuiz.Title = quiz.Title;
+        existingQuiz.IsActive = quiz.IsActive;
+        existingQuiz.Difficulty = quiz.Difficulty;
+
+        foreach (var question in quiz.Questions)
+    {
+        var existingQuestion = existingQuiz.Questions
+            .Single(q => q.Id == question.Id);
+
+        existingQuestion.Text = question.Text;
+        existingQuestion.FactText = question.FactText;
+
+        foreach (var answer in question.Answers)
+        {
+            var existingAnswer = existingQuestion.Answers
+                .Single(a => a.Id == answer.Id);
+
+            existingAnswer.Text = answer.Text;
+            existingAnswer.IsCorrect = answer.IsCorrect;
+        }
     }
 
-    public Task DeleteAsync(Guid id)
-    {
-        if(!quizzes.TryRemove(id, out _))
-        {
-            throw new KeyNotFoundException($"Quiz med id {id} findes ikke."); // Kaster en undtagelse, hvis quizzen ikke findes i "databasen".
-        }
-        return Task.CompletedTask;
+        await _context.SaveChangesAsync();
+        
     }
+
+   public async Task DeleteAsync(Guid id)
+{
+    var quiz = await _context.Quizzes
+        .SingleOrDefaultAsync(q => q.Id == id);
+
+    if (quiz is null)
+    {
+        throw new KeyNotFoundException(
+            "Quizzen findes ikke.");
+    }
+
+    _context.Quizzes.Remove(quiz);
+
+    try
+    {
+        await _context.SaveChangesAsync();
+    }
+    catch (DbUpdateException ex)
+        when (ex.InnerException is SqlException { Number: 547 })
+    {
+        throw new InvalidOperationException(
+            "Quizzen kan ikke slettes, fordi den er knyttet til spilhistorik.",
+            ex);
+    }
+}
 }
