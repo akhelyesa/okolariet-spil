@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 
 namespace OttoOdder.Web.ApiClients;
 
@@ -11,6 +12,14 @@ public class ContentApiClient
         _http = http;
     }
 
+    // Liste til startskærm (Burak admin API)
+    public async Task<List<QuizListItemDto>> GetAllAsync()
+    {
+        var quizzes = await _http.GetFromJsonAsync<List<QuizListItemDto>>("api/admin/quizzes");
+        return quizzes ?? [];
+    }
+
+    // Play session (Elyesa)
     public async Task<Guid> StartSessionAsync(Guid quizId)
     {
         var response = await _http.PostAsJsonAsync(
@@ -42,6 +51,14 @@ public class ContentApiClient
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<PlayFeedbackDto>();
     }
+}
+
+public class QuizListItemDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = "";
+    public bool IsActive { get; set; }
+    public int Difficulty { get; set; }
 }
 
 public record StartSessionResponse(Guid SessionId);

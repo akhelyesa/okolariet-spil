@@ -1,0 +1,103 @@
+html, body {
+    margin: 0;
+    background: #1b2a33;
+}
+
+.start-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.stage {
+    position: relative;
+    width: min(100vw, 1041px);
+    aspect-ratio: 1041 / 597;
+    container-type: inline-size;
+    overflow: hidden;
+}
+
+.baggrund {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.odder {
+    position: absolute;
+    left: calc(20 / 1041 * 100%);
+    top: calc(95 / 597 * 100%);
+    height: calc(502 / 597 * 100%);
+    width: auto;
+    pointer-events: none;
+}
+
+.titel {
+    position: absolute;
+    left: calc(474 / 1041 * 100%);
+    top: calc(32 / 597 * 100%);
+    margin: 0;
+    font: 400 calc(50 / 1041 * 100cqw) / 1 "Noto Sans", "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0b0b0b;
+}
+
+.under {
+    position: absolute;
+    left: calc(476 / 1041 * 100%);
+    top: calc(140 / 597 * 100%);
+    margin: 0;
+    font: 400 calc(20 / 1041 * 100cqw) "Noto Sans", "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0b0b0b;
+}
+
+.knap {
+    position: absolute;
+    width: calc(214 / 1041 * 100%);
+    height: calc(62 / 597 * 100%);
+    left: calc(var(--x) / 1041 * 100%);
+    top: calc(var(--y) / 597 * 100%);
+    border: 0;
+    border-radius: calc(7 / 1041 * 100cqw);
+    font: 400 calc(22 / 1041 * 100cqw) "Noto Sans", "Segoe UI", Roboto, Arial, sans-serif;
+    color: #fff;
+    background: var(--bg);
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+    padding: 0 8px;
+    transition: filter 0.12s, transform 0.06s, box-shadow 0.12s;
+}
+
+.knap.rod {
+    --bg: #a8665a;
+}
+
+.knap.graa {
+    --bg: #a9aa9b;
+}
+
+.knap:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+.knap:active {
+    filter: brightness(0.88);
+    transform: translateY(1.5px);
+    box-shadow: none;
+}
+
+.knap:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.status {
+    color: #cfe3ee;
+    font: 14px / 1.4 system-ui, sans-serif;
+    text-align: center;
+    padding: 8px;
+    min-height: 1.4em;
+}
