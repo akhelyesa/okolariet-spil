@@ -53,12 +53,12 @@ public class QuizSessionsController : ControllerBase
     }
 
     [HttpPost("{sessionId:guid}/answers")]
-    public async Task<IActionResult> SelectAnswer(Guid sessionId, SelectAnswerRequest request)
+    public async Task<ActionResult<PlayFeedbackDto>> SelectAnswer(Guid sessionId, SelectAnswerRequest request)
     {
         try
         {
-            await _play.SelectAnswerAsync(sessionId, request.QuestionId, request.AnswerId);
-            return NoContent();
+            var feedback = await _play.SelectAnswerAsync(sessionId, request.QuestionId, request.AnswerId);
+            return Ok(new PlayFeedbackDto(feedback.GuestWasRight, feedback.RightAnswerText, feedback.FactText));
         }
         catch (InvalidOperationException ex)
         {

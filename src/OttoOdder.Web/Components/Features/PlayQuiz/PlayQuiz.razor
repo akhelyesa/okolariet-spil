@@ -24,11 +24,23 @@ else
 {
     <h2>@currentQuestion.Text</h2>
 
-    @foreach (var answer in currentQuestion.Answers)
+    @if (feedback is null)
     {
-        <button type="button" disabled="@isBusy" @onclick="() => SelectAnswerAsync(answer.Id)">
-            @answer.Text
-        </button>
+        @foreach (var answer in currentQuestion.Answers)
+        {
+            <button type="button" disabled="@isBusy" @onclick="() => SelectAnswerAsync(answer.Id)">
+                @answer.Text
+            </button>
+        }
+    }
+    else
+    {
+        <p style="color: @( feedback.GuestWasRight ? "green" : "red" )">
+            @(feedback.GuestWasRight ? "✓ Rigtigt" : "✗ Forkert")
+        </p>
+        <p><strong>Rigtigt svar:</strong> @feedback.RightAnswerText</p>
+        <p>@feedback.FactText</p>
+        <button type="button" @onclick="NextAsync">Næste</button>
     }
 }
 
@@ -38,6 +50,7 @@ else
 
     private Guid sessionId;
     private PlayQuestionDto? currentQuestion;
+    private PlayFeedbackDto? feedback;
     private bool isFinished;
     private bool isBusy;
     private string? errorMessage;
@@ -71,7 +84,25 @@ else
 
         try
         {
-            await ContentApi.SelectAnswerAsync(sessionId, currentQuestion.Id, answerId);
+            feedback = await ContentApi.SelectAnswerAsync(sessionId, currentQuestion.Id, answerId);
+        }
+        catch (Exception)
+        {
+            errorMessage = "Kunne ikke gemme svaret.";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task NextAsync()
+    {
+        isBusy = true;
+
+        try
+        {
+            feedback = null;
             currentQuestion = await ContentApi.GetNextQuestionAsync(sessionId);
 
             if (currentQuestion == null)
@@ -81,7 +112,7 @@ else
         }
         catch (Exception)
         {
-            errorMessage = "Kunne ikke gemme svaret.";
+            errorMessage = "Kunne ikke hente næste spørgsmål.";
         }
         finally
         {

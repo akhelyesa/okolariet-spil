@@ -43,12 +43,13 @@ public class ContentApiClient
         return await response.Content.ReadFromJsonAsync<PlayQuestionDto>();
     }
 
-    public async Task SelectAnswerAsync(Guid sessionId, Guid questionId, Guid answerId)
+    public async Task<PlayFeedbackDto> SelectAnswerAsync(Guid sessionId, Guid questionId, Guid answerId)
     {
         var response = await _http.PostAsJsonAsync(
             $"api/quizsessions/{sessionId}/answers",
             new { questionId, answerId });
         response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<PlayFeedbackDto>();
     }
 }
 
@@ -63,3 +64,4 @@ public class QuizListItemDto
 public record StartSessionResponse(Guid SessionId);
 public record PlayQuestionDto(Guid Id, string Text, List<PlayAnswerDto> Answers);
 public record PlayAnswerDto(Guid Id, string Text);
+public record PlayFeedbackDto(bool GuestWasRight, string RightAnswerText, string FactText);

@@ -14,4 +14,15 @@ public class Question
         Text = text;
         FactText = factText;
     }
+
+    public QuestionFeedback GetFeedback(Guid chosenAnswerId)
+    {
+        var rightAnswer = Answers.Single(option => option.IsCorrect);
+        var guestWasRight = chosenAnswerId == rightAnswer.Id;
+
+        return new QuestionFeedback(guestWasRight, rightAnswer.Text, FactText);
+    }
 }
+
+    public record QuestionFeedback(bool GuestWasRight, string RightAnswerText, string FactText);
+
