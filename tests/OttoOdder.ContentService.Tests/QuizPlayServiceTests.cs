@@ -13,7 +13,7 @@ public class QuizPlayServiceTests
         var repository = new FakeQuizSessionRepository();
         var session = new QuizSession(Guid.NewGuid(), DateTime.UtcNow);
         repository.Sessions.Add(session.Id, session);
-        var service = new QuizPlayService(repository);
+        var service = new QuizPlayService(repository, new FakeQuizRepository());
         var questionId = Guid.NewGuid();
         var answerId = Guid.NewGuid();
 
@@ -31,11 +31,102 @@ public class QuizPlayServiceTests
     {
         // Arrange
         var repository = new FakeQuizSessionRepository();
-        var service = new QuizPlayService(repository);
+        var service = new QuizPlayService(repository, new FakeQuizRepository());
 
         // Act + Assert
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => service.SelectAnswerAsync(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task StartSessionAsync_SavesNewSession()
+    {
+        // Arrange
+        var repository = new FakeQuizSessionRepository();
+        var quizzes = new FakeQuizRepository();
+        var quiz = new Quiz("Affald", true, DifficultyLevel.Easy);
+        quizzes.Quizzes.Add(quiz.Id, quiz);
+        var service = new QuizPlayService(repository, quizzes);
+        var quizId = quiz.Id;
+
+        // Act
+        var sessionId = await service.StartSessionAsync(quizId);
+
+        // Assert
+        Assert.True(repository.WasSaved);
+        Assert.NotEqual(Guid.Empty, sessionId);
+
+        var session = await repository.GetAsync(sessionId);
+        Assert.NotNull(session);
+        Assert.Equal(quizId, session.QuizId);
+    }
+
+    [Fact]
+    public async Task StartSessionAsync_InactiveQuiz_Throws()
+    {
+        // Arrange
+        var quizzes = new FakeQuizRepository();
+        var quiz = new Quiz("Affald", false, DifficultyLevel.Easy);
+        quizzes.Quizzes.Add(quiz.Id, quiz);
+        var service = new QuizPlayService(new FakeQuizSessionRepository(), quizzes);
+
+        // Act + Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.StartSessionAsync(quiz.Id));
+    }
+
+    [Fact]
+    public async Task GetNextQuestionAsync_ReturnsFirstUnansweredQuestion()
+    {
+        // Arrange
+        var quizzes = new FakeQuizRepository();
+        var quiz = new Quiz("Affald", true, DifficultyLevel.Easy);
+        var first = new Question(quiz.Id, "Spørgsmål 1", "Fakta 1");
+        var second = new Question(quiz.Id, "Spørgsmål 2", "Fakta 2");
+        quiz.Questions.Add(first);
+        quiz.Questions.Add(second);
+        quizzes.Quizzes.Add(quiz.Id, quiz);
+
+        var sessions = new FakeQuizSessionRepository();
+        var session = new QuizSession(quiz.Id, DateTime.UtcNow);
+        session.SelectAnswer(first.Id, Guid.NewGuid());
+        sessions.Sessions.Add(session.Id, session);
+
+        var service = new QuizPlayService(sessions, quizzes);
+
+        // Act
+        var next = await service.GetNextQuestionAsync(session.Id);
+
+        // Assert
+        Assert.NotNull(next);
+        Assert.Equal(second.Id, next.Id);
+    }
+
+    [Fact]
+    public async Task GetNextQuestionAsync_AllAnswered_ReturnsNull()
+    {
+        // Arrange
+        var quizzes = new FakeQuizRepository();
+        var quiz = new Quiz("Affald", true, DifficultyLevel.Easy);
+        var first = new Question(quiz.Id, "Spørgsmål 1", "Fakta 1");
+        var second = new Question(quiz.Id, "Spørgsmål 2", "Fakta 2");
+        quiz.Questions.Add(first);
+        quiz.Questions.Add(second);
+        quizzes.Quizzes.Add(quiz.Id, quiz);
+
+        var sessions = new FakeQuizSessionRepository();
+        var session = new QuizSession(quiz.Id, DateTime.UtcNow);
+        session.SelectAnswer(first.Id, Guid.NewGuid());
+        session.SelectAnswer(second.Id, Guid.NewGuid());
+        sessions.Sessions.Add(session.Id, session);
+
+        var service = new QuizPlayService(sessions, quizzes);
+
+        // Act
+        var next = await service.GetNextQuestionAsync(session.Id);
+
+        // Assert
+        Assert.Null(next);
     }
 
     private class FakeQuizSessionRepository : IQuizSessionRepository
@@ -51,8 +142,25 @@ public class QuizPlayServiceTests
 
         public Task SaveAsync(QuizSession session)
         {
+            Sessions[session.Id] = session;
             WasSaved = true;
             return Task.CompletedTask;
         }
+    }
+
+    private class FakeQuizRepository : IQuizRepository
+    {
+        public Dictionary<Guid, Quiz> Quizzes { get; } = new();
+
+        public Task<Quiz?> GetByIdAsync(Guid quizId)
+        {
+            Quizzes.TryGetValue(quizId, out var quiz);
+            return Task.FromResult(quiz);
+        }
+
+        public Task<List<Quiz>> GetAllAsync() => Task.FromResult(Quizzes.Values.ToList());
+        public Task AddAsync(Quiz quiz) => throw new NotImplementedException();
+        public Task UpdateAsync(Quiz quiz) => throw new NotImplementedException();
+        public Task DeleteAsync(Guid id) => throw new NotImplementedException();
     }
 }
