@@ -41,11 +41,13 @@
 @code {
     private List<(string Title, string Description)> cards = [];
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var quizzes = await StartScreenService.GetQuizzesAsync();
+
         cards =
         [
-            .. StartScreenService.GetQuizzes().Select(q => (q.Title, q.Description)),
+            .. quizzes.Select(q => (q.Title, q.Description)),
             .. StartScreenService.GetInformation().Select(i => (i.Title, i.Description))
         ];
     }
