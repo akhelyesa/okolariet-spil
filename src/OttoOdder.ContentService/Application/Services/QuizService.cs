@@ -31,6 +31,20 @@ public class QuizService
         return quiz;
     }
 
+    public async Task UpdateAsync(Quiz quiz)
+    {
+        Validate(quiz);
+
+        quiz.Title = quiz.Title.Trim(); // Trim whitespace from the title
+        await _quizRepository.UpdateAsync(quiz);
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+
+        await _quizRepository.DeleteAsync(id);
+    }
+
     private void Validate(Quiz quiz)
     {
         if(string.IsNullOrWhiteSpace(quiz.Title) || quiz.Title.Length > 150)

@@ -19,8 +19,16 @@ public class QuizSession
     }
 
     public void SelectAnswer(Guid questionId, Guid answerId)
+{
+    _selected.RemoveAll(a => a.QuestionId == questionId);
+
+    var selectedAnswer = new QuizAnswer(questionId, answerId)
     {
-        _selected.RemoveAll(a => a.QuestionId == questionId);
-        _selected.Add(new QuizAnswer(questionId, answerId));
-    }
+        QuizSessionId = Id
+    };
+
+    _selected.Add(selectedAnswer);
+}
+
+
 }
