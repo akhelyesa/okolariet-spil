@@ -51,6 +51,49 @@ public class ContentApiClient
         return quizzes ?? []; // ?? [] betyder at den returnerer en tom liste, hvis værdien er null.
     }
 
+    public async Task<QuizFormModel?> GetQuizAsync(Guid id)
+    {
+        using var response = await _http.GetAsync($"api/admin/quizzes/{id}");
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<QuizFormModel>();
+    }
+
+    public async Task CreateQuizAsync(QuizFormModel quiz)
+    {
+        using var response = await _http.PostAsJsonAsync(
+        "api/admin/quizzes",
+        quiz);
+
+    await CheckResponseAsync(response);
+    }
+
+public async Task UpdateQuizAsync(Guid id, QuizFormModel quiz)
+    {
+    using var response = await _http.PutAsJsonAsync(
+        $"api/admin/quizzes/{id}",
+        quiz);
+
+    await CheckResponseAsync(response);
+    }
+
+private static async Task CheckResponseAsync(
+    HttpResponseMessage response)
+    {
+    if (response.StatusCode == HttpStatusCode.BadRequest)
+    {
+        var message = await response.Content.ReadAsStringAsync();
+
+        throw new ArgumentException(message);
+    }
+
+    response.EnsureSuccessStatusCode();
+    }
+
 }
 
 public record StartSessionResponse(Guid SessionId);
