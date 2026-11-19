@@ -1,3 +1,233 @@
-@page "/admin/quizzes/edit"
+@page "/admin/quizzes/new"
+@page "/admin/quizzes/{Id:guid}/edit"
 
-<PageTitle>Rediger quiz</PageTitle>
+@using OttoOdder.Web.ApiClients
+@using OttoOdder.Web.Models
+
+@inject ContentApiClient ContentApi
+@inject NavigationManager Navigation
+
+<PageTitle>@(Id.HasValue ? "Rediger quiz" : "Opret quiz")</PageTitle>
+
+<h1>@(Id.HasValue ? "Rediger quiz" : "Opret quiz")</h1>
+
+<a href="/admin/quizzes">Tilbage til oversigten</a>
+
+@if (_error is not null)
+{
+    <p role="alert">@_error</p>
+}
+
+@if (_isLoading)
+{
+    <p>Henter quiz...</p>
+}
+else if (_quiz is not null)
+{
+    <EditForm Model="_quiz"
+              OnSubmit="SaveAsync"
+              FormName="QuizEditor">
+
+        <fieldset disabled="@_isSaving">
+            <legend>Quizoplysninger</legend>
+
+            <div>
+                <label>
+                    Titel
+                    <InputText @bind-Value="_quiz.Title" />
+                </label>
+            </div>
+
+            <div>
+                <label>
+                    Sværhedsgrad
+                    <InputSelect @bind-Value="_quiz.Difficulty">
+                        <option value="0">Let</option>
+                        <option value="1">Mellem</option>
+                        <option value="2">Svær</option>
+                    </InputSelect>
+                </label>
+            </div>
+
+            <div>
+                <label>
+                    <InputCheckbox @bind-Value="_quiz.IsActive" />
+                    Aktiv
+                </label>
+            </div>
+
+            @foreach (var question in _quiz.Questions)
+            {
+                <fieldset @key="question">
+                    <legend>Spørgsmål</legend>
+
+                    <div>
+                        <label>
+                            Spørgsmålstekst
+                            <InputText @bind-Value="question.Text" />
+                        </label>
+                    </div>
+
+                    <div>
+                        <label>
+                            Faktatekst
+                            <InputTextArea @bind-Value="question.FactText" />
+                        </label>
+                    </div>
+
+                    @foreach (var answer in question.Answers)
+                    {
+                        <div @key="answer">
+                            <label>
+                                Svartekst
+                                <InputText @bind-Value="answer.Text" />
+                            </label>
+
+                            <label>
+                                <InputCheckbox @bind-Value="answer.IsCorrect" />
+                                Korrekt svar
+                            </label>
+
+                            @if (!Id.HasValue)
+                            {
+                                <button type="button"
+                                        disabled="@(question.Answers.Count <= 2)"
+                                        @onclick="() => question.Answers.Remove(answer)">
+                                    Fjern svar
+                                </button>
+                            }
+                        </div>
+                    }
+
+                    @if (!Id.HasValue)
+                    {
+                        <button type="button"
+                                @onclick="() => question.Answers.Add(new AnswerFormModel())">
+                            Tilføj svar
+                        </button>
+
+                        <button type="button"
+                                @onclick="() => _quiz.Questions.Remove(question)">
+                            Fjern spørgsmål
+                        </button>
+                    }
+                </fieldset>
+            }
+
+            @if (!Id.HasValue)
+            {
+                <button type="button" @onclick="AddQuestion">
+                    Tilføj spørgsmål
+                </button>
+            }
+
+            <button type="submit">
+                @(_isSaving ? "Gemmer..." : "Gem quiz")
+            </button>
+        </fieldset>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    private QuizFormModel? _quiz;
+    private string? _error;
+    private bool _isLoading = true;
+    private bool _isSaving;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _error = null;
+        _quiz = null;
+
+        try
+        {
+            if (Id is Guid quizId)
+            {
+                _quiz = await ContentApi.GetQuizAsync(quizId);
+
+                if (_quiz is null)
+                {
+                    _error = "Quizzen findes ikke.";
+                }
+            }
+            else
+            {
+                _quiz = new QuizFormModel();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Quizzen kunne ikke hentes.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at hente quizzen.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void AddQuestion()
+    {
+        if (_quiz is null)
+        {
+            return;
+        }
+
+        _quiz.Questions.Add(new QuestionFormModel
+        {
+            Answers =
+            [
+                new AnswerFormModel { IsCorrect = true },
+                new AnswerFormModel()
+            ]
+        });
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_quiz is null || _isSaving)
+        {
+            return;
+        }
+
+        _isSaving = true;
+        _error = null;
+
+        try
+        {
+            if (Id is Guid quizId)
+            {
+                await ContentApi.UpdateQuizAsync(quizId, _quiz);
+            }
+            else
+            {
+                await ContentApi.CreateQuizAsync(_quiz);
+            }
+
+            Navigation.NavigateTo("/admin/quizzes");
+        }
+        catch (ArgumentException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Quizzen kunne ikke gemmes. Prøv igen.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at gemme quizzen.";
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+}
