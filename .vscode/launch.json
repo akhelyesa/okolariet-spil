@@ -1,0 +1,42 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ContentService",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-contentservice",
+      "program": "${workspaceFolder}/src/OttoOdder.ContentService/bin/Debug/net10.0/OttoOdder.ContentService.dll",
+      "cwd": "${workspaceFolder}/src/OttoOdder.ContentService",
+      "console": "internalConsole",
+      "launchSettingsProfile": "https",
+      "launchSettingsFilePath": "${workspaceFolder}/src/OttoOdder.ContentService/Properties/launchSettings.json"
+    },
+    {
+      "name": "Blazor",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-blazor",
+      "program": "${workspaceFolder}/src/OttoOdder.Web/bin/Debug/net10.0/OttoOdder.Web.dll",
+      "cwd": "${workspaceFolder}/src/OttoOdder.Web",
+      "console": "internalConsole",
+      "launchSettingsProfile": "https",
+      "launchSettingsFilePath": "${workspaceFolder}/src/OttoOdder.Web/Properties/launchSettings.json",
+      "env": {
+        "ContentService__BaseUrl": "https://localhost:7196/"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+https://localhost:([0-9]+)",
+        "uriFormat": "https://localhost:%s/admin/quizzes"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "ContentService + Blazor",
+      "configurations": ["ContentService", "Blazor"],
+      "stopAll": true
+    }
+  ]
+}
