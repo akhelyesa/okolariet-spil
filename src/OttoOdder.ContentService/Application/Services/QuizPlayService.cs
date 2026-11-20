@@ -38,21 +38,35 @@ public class QuizPlayService
         var quiz = await _quizzes.GetByIdAsync(session.QuizId);
         if (quiz is null)
         {
-            throw new InvalidOperationException($"Quiz {session.QuizId} findes ikke.");
+            throw new InvalidOperationException($"Quiz {session.QuizId} findes ikke");
         }
 
         return quiz.Questions.FirstOrDefault(q => !session.SelectedAnswers.Any(a => a.QuestionId == q.Id));
     }
 
-    public async Task SelectAnswerAsync(Guid sessionId, Guid questionId, Guid answerId)
+    public async Task<QuestionFeedback> SelectAnswerAsync(Guid sessionId, Guid questionId, Guid answerId)
     {
         var session = await _sessions.GetAsync(sessionId);
         if (session is null)
         {
-            throw new InvalidOperationException($"Session {sessionId} findes ikke.");
+            throw new InvalidOperationException($"Session {sessionId} findes ikke");
         }
 
+        var quiz = await _quizzes.GetByIdAsync(session.QuizId);
+        if (quiz is null)
+        {
+            throw new InvalidOperationException($"Quiz {session.QuizId} findes ikke");
+        }
+
+        var question = quiz.Questions.FirstOrDefault(q => q.Id == questionId);
+        if (question is null)
+        {
+            throw new InvalidOperationException($"Spørgsmål {questionId} findes ikke");
+        }
+
+        var feedback = question.GetFeedback(answerId);
         session.SelectAnswer(questionId, answerId);
         await _sessions.SaveAsync(session);
+        return feedback;
     }
 }
