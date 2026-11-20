@@ -97,9 +97,9 @@ public class QuizzesController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(Guid id, SaveQuizDto dto)
-    {
-         if (dto.Questions is null ||
+public async Task<IActionResult> Update(Guid id, SaveQuizDto dto)
+{
+    if (dto.Questions is null ||
         dto.Questions.Any(question =>
             question is null ||
             question.Answers is null ||
@@ -108,37 +108,39 @@ public class QuizzesController : ControllerBase
         return BadRequest(
             "Spørgsmåls- og svarlister må ikke indeholde null.");
     }
+
     var quiz = new Quiz(
         dto.Title,
         dto.IsActive,
         dto.Difficulty)
-
     {
         Id = id
     };
 
     foreach (var questionDto in dto.Questions)
+    {
+        // Null betyder nyt spørgsmål.
+        // Et eksplicit tomt GUID afvises.
+        if (questionDto.Id == Guid.Empty)
         {
-            if(questionDto.Id is not Guid questionId || questionId == Guid.Empty)
-            {
-                return BadRequest("Spørgsmåls-Id må ikke være null eller tom.");
-            }
+            return BadRequest(
+                "Brug null som ID til et nyt spørgsmål.");
+        }
 
-            var question = new Question(
+        var question = new Question(
             quiz.Id,
             questionDto.Text,
             questionDto.FactText)
-            {
-            Id = questionId
-            };
+        {
+            Id = questionDto.Id ?? Guid.Empty
+        };
 
-            foreach (var answerDto in questionDto.Answers)
-            {
-            if (answerDto.Id is not Guid answerId ||
-                answerId == Guid.Empty)
+        foreach (var answerDto in questionDto.Answers)
+        {
+            if (answerDto.Id == Guid.Empty)
             {
                 return BadRequest(
-                    "Eksisterende svar skal have et gyldigt ID.");
+                    "Brug null som ID til en ny svarmulighed.");
             }
 
             var answer = new Answer(
@@ -146,7 +148,7 @@ public class QuizzesController : ControllerBase
                 answerDto.Text,
                 answerDto.IsCorrect)
             {
-                Id = answerId
+                Id = answerDto.Id ?? Guid.Empty
             };
 
             question.Answers.Add(answer);
@@ -169,10 +171,11 @@ public class QuizzesController : ControllerBase
     {
         return BadRequest(ex.Message);
     }
-
-
-
+    catch (InvalidOperationException ex)
+    {
+        return Conflict(ex.Message);
     }
+}
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
