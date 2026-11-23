@@ -16,7 +16,7 @@ public class ContentApiClient
     // Liste til startskærm (Burak admin API)
     public async Task<List<QuizListItemDto>> GetAllAsync()
     {
-        var quizzes = await _http.GetFromJsonAsync<List<QuizListItemDto>>("api/admin/quizzes");
+        var quizzes = await _http.GetFromJsonAsync<List<QuizListItemDto>>("api/quizzes");
         return quizzes ?? [];
     }
 

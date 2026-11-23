@@ -13,6 +13,17 @@
       "launchSettingsFilePath": "${workspaceFolder}/src/OttoOdder.ContentService/Properties/launchSettings.json"
     },
     {
+      "name": "AuthService",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-authservice",
+      "program": "${workspaceFolder}/src/OttoOdder.AuthService/bin/Debug/net10.0/OttoOdder.AuthService.dll",
+      "cwd": "${workspaceFolder}/src/OttoOdder.AuthService",
+      "console": "internalConsole",
+      "launchSettingsProfile": "https",
+      "launchSettingsFilePath": "${workspaceFolder}/src/OttoOdder.AuthService/Properties/launchSettings.json"
+    },
+    {
       "name": "Blazor",
       "type": "coreclr",
       "request": "launch",
@@ -36,6 +47,11 @@
     {
       "name": "ContentService + Blazor",
       "configurations": ["ContentService", "Blazor"],
+      "stopAll": true
+    },
+    {
+      "name": "ContentService + AuthService + Blazor",
+      "configurations": ["ContentService", "AuthService", "Blazor"],
       "stopAll": true
     }
   ]
