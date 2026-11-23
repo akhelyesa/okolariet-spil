@@ -31,6 +31,11 @@ if (app.Environment.IsDevelopment())
     var context = scope.ServiceProvider
         .GetRequiredService<AuthDbContext>();
 
+        if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+    {
+    await context.Database.MigrateAsync();
+    }
+
     var passwordService = scope.ServiceProvider
         .GetRequiredService<IPasswordService>();
 
