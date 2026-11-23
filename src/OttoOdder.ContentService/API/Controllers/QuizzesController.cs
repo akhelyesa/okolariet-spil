@@ -2,9 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using OttoOdder.ContentService.Application.Services;
 using OttoOdder.ContentService.API.DTOs;
 using OttoOdder.ContentService.Domain;
+using Microsoft.AspNetCore.Authorization;
 namespace OttoOdder.ContentService.API.Controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/admin/quizzes")]
 public class QuizzesController : ControllerBase
 {
