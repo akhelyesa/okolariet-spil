@@ -92,7 +92,7 @@ public async Task UpdateQuizAsync(Guid id, QuizFormModel quiz)
 
 private static async Task CheckResponseAsync(
     HttpResponseMessage response)
-    {
+{
     if (response.StatusCode == HttpStatusCode.BadRequest)
     {
         var message = await response.Content.ReadAsStringAsync();
@@ -100,8 +100,18 @@ private static async Task CheckResponseAsync(
         throw new ArgumentException(message);
     }
 
-    response.EnsureSuccessStatusCode();
+    if (response.StatusCode == HttpStatusCode.Conflict)
+    {
+        var message = await response.Content.ReadAsStringAsync();
+
+        throw new HttpRequestException(
+            message,
+            null,
+            response.StatusCode);
     }
+
+    response.EnsureSuccessStatusCode();
+}
 
 }
 

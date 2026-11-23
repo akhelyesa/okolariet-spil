@@ -88,38 +88,30 @@ else if (_quiz is not null)
                                 Korrekt svar
                             </label>
 
-                            @if (!Id.HasValue)
-                            {
-                                <button type="button"
-                                        disabled="@(question.Answers.Count <= 2)"
-                                        @onclick="() => question.Answers.Remove(answer)">
-                                    Fjern svar
-                                </button>
-                            }
+                            <button type="button"
+                            disabled="@(question.Answers.Count <= 2)"
+                            @onclick="() => question.Answers.Remove(answer)">
+                        Fjern svar  
+                            </button>
                         </div>
                     }
 
-                    @if (!Id.HasValue)
-                    {
-                        <button type="button"
-                                @onclick="() => question.Answers.Add(new AnswerFormModel())">
-                            Tilføj svar
-                        </button>
+                    <button type="button"
+                        disabled="@(question.Answers.Count >= 4)"
+                        @onclick="() => question.Answers.Add(new AnswerFormModel())">
+                    Tilføj svar
+                    </button>
 
-                        <button type="button"
-                                @onclick="() => _quiz.Questions.Remove(question)">
-                            Fjern spørgsmål
-                        </button>
-                    }
+                    <button type="button"
+                        @onclick="() => _quiz.Questions.Remove(question)">
+                        Fjern spørgsmål
+                    </button>
                 </fieldset>
             }
 
-            @if (!Id.HasValue)
-            {
-                <button type="button" @onclick="AddQuestion">
-                    Tilføj spørgsmål
-                </button>
-            }
+          <button type="button" @onclick="AddQuestion">
+            Tilføj spørgsmål
+            </button>
 
             <button type="submit">
                 @(_isSaving ? "Gemmer..." : "Gem quiz")
@@ -216,6 +208,11 @@ else if (_quiz is not null)
         catch (ArgumentException ex)
         {
             _error = ex.Message;
+        }
+        catch (HttpRequestException ex)
+        when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+        _error = ex.Message;
         }
         catch (HttpRequestException)
         {

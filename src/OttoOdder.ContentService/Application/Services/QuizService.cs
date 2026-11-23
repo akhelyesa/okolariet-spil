@@ -74,9 +74,9 @@ public class QuizService
                 throw new ArgumentException("Faktateksten må ikke være tom."); // Kaster en undtagelse, hvis faktateksten er tom.
             }
 
-            if(question.Answers.Count < 2)
+            if(question.Answers.Count < 2 || question.Answers.Count > 4)
             {
-                throw new ArgumentException("Et spørgsmål skal have mindst to svarmuligheder."); // Kaster en undtagelse, hvis spørgsmålet har mindre end to svarmuligheder.
+                throw new ArgumentException("Et spørgsmål skal have mellem 2 og 4 svarmuligheder."); // Kaster en undtagelse, hvis spørgsmålet har mindre end to eller mere end fire svarmuligheder.
             }
 
             foreach (var answer in question.Answers)

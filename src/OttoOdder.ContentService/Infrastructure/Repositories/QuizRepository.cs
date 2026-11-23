@@ -40,82 +40,160 @@ public class QuizRepository : IQuizRepository
     }
 
     public async Task UpdateAsync(Quiz quiz)
-    {
-        var existingQuiz = await _context.Quizzes
-            .Include(q => q.Questions)
+{
+    var existingQuiz = await _context.Quizzes
+        .Include(q => q.Questions)
             .ThenInclude(q => q.Answers)
-            .SingleOrDefaultAsync(q => q.Id == quiz.Id);
+        .SingleOrDefaultAsync(q => q.Id == quiz.Id);
 
-        if(existingQuiz == null)
-        {
-            throw new KeyNotFoundException($"Quiz med Id {quiz.Id} findes ikke.");
-        }
+    if (existingQuiz is null)
+    {
+        throw new KeyNotFoundException(
+            "Quizzen findes ikke.");
+    }
 
-        if (quiz.Questions.Count != existingQuiz.Questions.Count)
-        {
-            throw new ArgumentException("Send alle eksisterende spørgsmål ved redigering.");
-        }
+    // Kun eksisterende ID'er skal være unikke.
+    // Flere nye spørgsmål kan alle have Guid.Empty.
+    var questionIds = quiz.Questions
+        .Where(q => q.Id != Guid.Empty)
+        .Select(q => q.Id)
+        .ToList();
 
-        if (quiz.Questions.Select(q => q.Id).Distinct().Count()
-        != quiz.Questions.Count)
-        {
-            throw new ArgumentException($"Der er duplikerede spørgsmål i quizzen med Id {quiz.Id}.");
-        }
+    if (questionIds.Distinct().Count() != questionIds.Count)
+    {
+        throw new ArgumentException(
+            "Samme spørgsmål-ID må kun forekomme én gang.");
+    }
 
-        foreach (var question in quiz.Questions)
-        {
-            var existingQuestion = existingQuiz.Questions
+    // Kontrollér ID'er, før vi ændrer de gemte objekter.
+    foreach (var question in quiz.Questions)
+    {
+        var existingQuestion = existingQuiz.Questions
             .SingleOrDefault(q => q.Id == question.Id);
 
-            if(existingQuestion == null)
+        if (question.Id != Guid.Empty && existingQuestion is null)
+        {
+            throw new ArgumentException(
+                "Spørgsmålet tilhører ikke denne quiz.");
+        }
+
+        var answerIds = question.Answers
+            .Where(a => a.Id != Guid.Empty)
+            .Select(a => a.Id)
+            .ToList();
+
+        if (answerIds.Distinct().Count() != answerIds.Count)
+        {
+            throw new ArgumentException(
+                "Samme svar-ID må kun forekomme én gang.");
+        }
+
+        foreach (var answer in question.Answers)
+        {
+            if (answer.Id == Guid.Empty)
             {
-                throw new ArgumentException($"Spørgsmål med Id {question.Id} findes ikke.");
+                continue;
             }
 
-            if (question.Answers.Count != existingQuestion.Answers.Count)
+            if (existingQuestion is null ||
+                !existingQuestion.Answers.Any(a => a.Id == answer.Id))
             {
-            throw new ArgumentException("Send alle eksisterende svarmuligheder ved redigering.");
+                throw new ArgumentException(
+                    "Svarmuligheden tilhører ikke dette spørgsmål.");
             }
+        }
+    }
+
+    existingQuiz.Title = quiz.Title;
+    existingQuiz.IsActive = quiz.IsActive;
+    existingQuiz.Difficulty = quiz.Difficulty;
+
+    // Slet eksisterende spørgsmål, som er udeladt.
+    var questionsToDelete = existingQuiz.Questions
+        .Where(q => !questionIds.Contains(q.Id))
+        .ToList();
+
+    _context.Questions.RemoveRange(questionsToDelete);
+
+    foreach (var question in quiz.Questions)
+    {
+        // Opret et nyt spørgsmål med nye svar.
+        if (question.Id == Guid.Empty)
+        {
+            var newQuestion = new Question(
+                existingQuiz.Id,
+                question.Text,
+                question.FactText);
 
             foreach (var answer in question.Answers)
             {
-                if(!existingQuestion.Answers.Any(a => a.Id == answer.Id))
-                {
-                    throw new ArgumentException($"Svar med Id {answer.Id} findes ikke.");
-                }
+                newQuestion.Answers.Add(new Answer(
+                    newQuestion.Id,
+                    answer.Text,
+                    answer.IsCorrect));
             }
 
-            if(question.Answers.Select(a => a.Id).Distinct().Count() != question.Answers.Count)
-            {
-                throw new ArgumentException($"Der er duplikerede svarmuligheder i spørgsmålet med Id {question.Id}.");
-            }
+            existingQuiz.Questions.Add(newQuestion);
+            _context.Questions.Add(newQuestion);
+
+            continue;
         }
 
-        existingQuiz.Title = quiz.Title;
-        existingQuiz.IsActive = quiz.IsActive;
-        existingQuiz.Difficulty = quiz.Difficulty;
-
-        foreach (var question in quiz.Questions)
-    {
+        // Rediger et eksisterende spørgsmål.
         var existingQuestion = existingQuiz.Questions
             .Single(q => q.Id == question.Id);
 
         existingQuestion.Text = question.Text;
         existingQuestion.FactText = question.FactText;
 
+        var answerIds = question.Answers
+            .Where(a => a.Id != Guid.Empty)
+            .Select(a => a.Id)
+            .ToList();
+
+        // Slet eksisterende svar, som er udeladt.
+        var answersToDelete = existingQuestion.Answers
+            .Where(a => !answerIds.Contains(a.Id))
+            .ToList();
+
+        _context.Answers.RemoveRange(answersToDelete);
+
         foreach (var answer in question.Answers)
         {
-            var existingAnswer = existingQuestion.Answers
-                .Single(a => a.Id == answer.Id);
+            if (answer.Id == Guid.Empty)
+            {
+                var newAnswer = new Answer(
+                    existingQuestion.Id,
+                    answer.Text,
+                    answer.IsCorrect);
 
-            existingAnswer.Text = answer.Text;
-            existingAnswer.IsCorrect = answer.IsCorrect;
+                existingQuestion.Answers.Add(newAnswer);
+                _context.Answers.Add(newAnswer);
+            }
+            else
+            {
+                var existingAnswer = existingQuestion.Answers
+                    .Single(a => a.Id == answer.Id);
+
+                existingAnswer.Text = answer.Text;
+                existingAnswer.IsCorrect = answer.IsCorrect;
+            }
         }
     }
 
+    try
+    {
         await _context.SaveChangesAsync();
-        
     }
+    catch (DbUpdateException ex)
+        when (ex.InnerException is SqlException { Number: 547 })
+    {
+        throw new InvalidOperationException(
+            "Ændringen kunne ikke gemmes. Et spørgsmål eller svar, " +
+            "der forsøges slettet, bruges i spilhistorikken.",
+            ex);
+    }
+}
 
    public async Task DeleteAsync(Guid id)
 {
