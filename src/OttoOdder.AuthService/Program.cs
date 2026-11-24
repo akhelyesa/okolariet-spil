@@ -19,6 +19,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<LoginService>();
+builder.Services.AddScoped<ILoginAttemptRepository, LoginAttemptRepository>();
 
 builder.Services.AddAuthorization();
 
