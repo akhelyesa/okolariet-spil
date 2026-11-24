@@ -9,6 +9,7 @@ permissions:
   contents: read
 
 jobs:
+  
   build-and-test:
     runs-on: ubuntu-latest
 
@@ -32,3 +33,48 @@ jobs:
 
       - name: Byg AuthService-image
         run: docker build -f src/OttoOdder.AuthService/Dockerfile -t ottoodder-authservice:ci .
+
+  publish:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      matrix:
+        include:
+          - project: OttoOdder.AuthService
+            image: authservice
+          - project: OttoOdder.ContentService
+            image: contentservice
+          - project: OttoOdder.Web
+            image: blazor
+
+    steps:
+      - name: Hent kildekode
+        uses: actions/checkout@v7
+
+      - name: Log ind på GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Byg og publicér image
+        shell: bash
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}-${{ matrix.image }}"
+
+          docker build \
+            -f "src/${{ matrix.project }}/Dockerfile" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            -t "$IMAGE:${GITHUB_SHA}" \
+            -t "$IMAGE:latest" \
+            .
+
+          docker push "$IMAGE:${GITHUB_SHA}"
+          docker push "$IMAGE:latest"
