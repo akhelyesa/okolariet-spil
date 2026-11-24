@@ -1,3 +1,4 @@
+using OttoOdder.ContentService.Application.Events;
 using OttoOdder.ContentService.Application.Interfaces;
 using OttoOdder.ContentService.Domain;
 
@@ -7,11 +8,13 @@ public class QuizPlayService
 {
     private readonly IQuizSessionRepository _sessions;
     private readonly IQuizRepository _quizzes;
+    private readonly IQuizEventPublisher _events;
 
-    public QuizPlayService(IQuizSessionRepository sessions, IQuizRepository quizzes)
+    public QuizPlayService(IQuizSessionRepository sessions, IQuizRepository quizzes, IQuizEventPublisher events)
     {
         _sessions = sessions;
         _quizzes = quizzes;
+        _events = events;
     }
 
     public async Task<Guid> StartSessionAsync(Guid quizId)
@@ -68,5 +71,40 @@ public class QuizPlayService
         session.SelectAnswer(questionId, answerId);
         await _sessions.SaveAsync(session);
         return feedback;
+    }
+
+    public async Task<QuizScore> CompleteAsync(Guid sessionId)
+    {
+        var session = await _sessions.GetAsync(sessionId);
+        if (session is null)
+        {
+            throw new InvalidOperationException($"Session {sessionId} findes ikke");
+        }
+
+        var quiz = await _quizzes.GetByIdAsync(session.QuizId);
+        if (quiz is null)
+        {
+            throw new InvalidOperationException($"Quiz {session.QuizId} findes ikke");
+        }
+
+        var score = session.Complete(quiz.Questions);
+        await _sessions.SaveAsync(session);
+
+        try 
+        {
+            await _events.PublishAsync(new QuizCompletedEvent
+            {
+                QuizId = session.QuizId,
+                CorrectCount = score.CorrectCount,
+                TotalQuestions = score.TotalQuestions,
+                Percent = score.Percent,
+                CompletedAt = DateTime.UtcNow
+            });
+        }
+        catch (Exception ex)
+        {
+            // Statistik er nede, men gæsten skal stadig se sin score
+        }
+        return score;
     }
 }

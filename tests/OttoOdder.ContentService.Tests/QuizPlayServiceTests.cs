@@ -1,4 +1,5 @@
 using OttoOdder.ContentService.Application.Services;
+using OttoOdder.ContentService.Application.Events;
 using OttoOdder.ContentService.Application.Interfaces;
 using OttoOdder.ContentService.Domain;
 
@@ -23,7 +24,7 @@ public class QuizPlayServiceTests
         var repository = new FakeQuizSessionRepository();
         var session = new QuizSession(quiz.Id, DateTime.UtcNow);
         repository.Sessions.Add(session.Id, session);
-        var service = new QuizPlayService(repository, quizzes);
+        var service = new QuizPlayService(repository, quizzes, new FakeQuizEventPublisher());
 
         // Act
         await service.SelectAnswerAsync(session.Id, question.Id, wrong.Id);
@@ -39,7 +40,7 @@ public class QuizPlayServiceTests
     {
         // Arrange
         var repository = new FakeQuizSessionRepository();
-        var service = new QuizPlayService(repository, new FakeQuizRepository());
+        var service = new QuizPlayService(repository, new FakeQuizRepository(), new FakeQuizEventPublisher());
 
         // Act + Assert
         await Assert.ThrowsAsync<InvalidOperationException>(
@@ -54,7 +55,7 @@ public class QuizPlayServiceTests
         var quizzes = new FakeQuizRepository();
         var quiz = new Quiz("Affald", true, DifficultyLevel.Easy);
         quizzes.Quizzes.Add(quiz.Id, quiz);
-        var service = new QuizPlayService(repository, quizzes);
+        var service = new QuizPlayService(repository, quizzes, new FakeQuizEventPublisher());
         var quizId = quiz.Id;
 
         // Act
@@ -76,7 +77,7 @@ public class QuizPlayServiceTests
         var quizzes = new FakeQuizRepository();
         var quiz = new Quiz("Affald", false, DifficultyLevel.Easy);
         quizzes.Quizzes.Add(quiz.Id, quiz);
-        var service = new QuizPlayService(new FakeQuizSessionRepository(), quizzes);
+        var service = new QuizPlayService(new FakeQuizSessionRepository(), quizzes, new FakeQuizEventPublisher());
 
         // Act + Assert
         await Assert.ThrowsAsync<InvalidOperationException>(
@@ -100,7 +101,7 @@ public class QuizPlayServiceTests
         session.SelectAnswer(first.Id, Guid.NewGuid());
         sessions.Sessions.Add(session.Id, session);
 
-        var service = new QuizPlayService(sessions, quizzes);
+        var service = new QuizPlayService(sessions, quizzes, new FakeQuizEventPublisher());
 
         // Act
         var next = await service.GetNextQuestionAsync(session.Id);
@@ -128,7 +129,7 @@ public class QuizPlayServiceTests
         session.SelectAnswer(second.Id, Guid.NewGuid());
         sessions.Sessions.Add(session.Id, session);
 
-        var service = new QuizPlayService(sessions, quizzes);
+        var service = new QuizPlayService(sessions, quizzes, new FakeQuizEventPublisher());
 
         // Act
         var next = await service.GetNextQuestionAsync(session.Id);
@@ -155,7 +156,7 @@ public class QuizPlayServiceTests
         var session = new QuizSession(quiz.Id, DateTime.UtcNow);
         sessions.Sessions.Add(session.Id, session);
 
-        var service = new QuizPlayService(sessions, quizzes);
+        var service = new QuizPlayService(sessions, quizzes, new FakeQuizEventPublisher());
 
         // Act
         var feedback = await service.SelectAnswerAsync(session.Id, question.Id, wrong.Id);
@@ -164,6 +165,45 @@ public class QuizPlayServiceTests
         Assert.False(feedback.GuestWasRight);
         Assert.Equal(right.Text, feedback.RightAnswerText);
         Assert.Equal(question.FactText, feedback.FactText);
+    }
+
+    [Fact]
+    public async Task CompleteAsync_AllAnswered_ReturnsScore()
+    {
+        // Arrange
+        var quizzes = new FakeQuizRepository();
+        var quiz = new Quiz("Affald", true, DifficultyLevel.Easy);
+        var question = new Question(quiz.Id, "Hvad er genbrug?", "Genbrug er at bruge tingen igen");
+        var right = new Answer(question.Id, "Bruge tingen igen", true);
+        var wrong = new Answer(question.Id, "Smide i naturen", false);
+        question.Answers.Add(right);
+        question.Answers.Add(wrong);
+        quiz.Questions.Add(question);
+        quizzes.Quizzes.Add(quiz.Id, quiz);
+
+        var sessions = new FakeQuizSessionRepository();
+        var session = new QuizSession(quiz.Id, DateTime.UtcNow);
+        session.SelectAnswer(question.Id, right.Id);
+        sessions.Sessions.Add(session.Id, session);
+        var service = new QuizPlayService(sessions, quizzes, new FakeQuizEventPublisher());
+
+        // Act
+        var score = await service.CompleteAsync(session.Id);
+
+        // Assert
+        Assert.Equal(1, score.CorrectCount);
+        Assert.Equal(1, score.TotalQuestions);
+        Assert.Equal(100, score.Percent);
+        Assert.True(session.QuizIsCompleted);
+        Assert.True(sessions.WasSaved);
+    }
+
+    private class FakeQuizEventPublisher : IQuizEventPublisher
+    {
+        public Task PublishAsync(QuizCompletedEvent quizCompleted)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     private class FakeQuizSessionRepository : IQuizSessionRepository

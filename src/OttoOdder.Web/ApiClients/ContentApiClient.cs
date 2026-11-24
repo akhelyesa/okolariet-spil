@@ -53,6 +53,15 @@ public class ContentApiClient
         return await response.Content.ReadFromJsonAsync<PlayFeedbackDto>();
     }
 
+    public async Task<PlayScoreDto> CompleteSessionAsync(Guid sessionId) 
+    {
+        var response = await _http.PostAsync(
+            $"api/quizsessions/{sessionId}/complete",
+            null);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<PlayScoreDto>();
+    }
+
     public async Task<List<QuizSummaryDto>> GetAllQuizzesAsync()
     {
         var quizzes = await _http.GetFromJsonAsync<List<QuizSummaryDto>>("api/admin/quizzes");
@@ -127,3 +136,4 @@ public record StartSessionResponse(Guid SessionId);
 public record PlayQuestionDto(Guid Id, string Text, List<PlayAnswerDto> Answers);
 public record PlayAnswerDto(Guid Id, string Text);
 public record PlayFeedbackDto(bool GuestWasRight, string RightAnswerText, string FactText);
+public record PlayScoreDto(int CorrectCount, int TotalQuestions, int Percent);
