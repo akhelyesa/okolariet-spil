@@ -69,6 +69,17 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+{
+    using var scope = app.Services.CreateScope();
+
+    var context = scope.ServiceProvider
+        .GetRequiredService<ContentDbContext>();
+
+    await context.Database.MigrateAsync();
+}
+
 // Configure the HTTP request pipeline.
 
 app.UseHttpsRedirection();
