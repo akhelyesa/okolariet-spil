@@ -13,7 +13,15 @@
 }
 else if (isFinished)
 {
-    <p>Quizzen er færdig</p>
+    @if (score is not null)
+    {
+        <p>@score.CorrectCount rigtige ud af @score.TotalQuestions</p>
+        <p>@score.Percent %</p>
+    }
+    else
+    {
+        <p>Quizzen er færdig</p>
+    }
     <button type="button" @onclick="GoHome">Tilbage</button>
 }
 else if (currentQuestion == null)
@@ -51,6 +59,7 @@ else
     private Guid sessionId;
     private PlayQuestionDto? currentQuestion;
     private PlayFeedbackDto? feedback;
+    private PlayScoreDto? score;
     private bool isFinished;
     private bool isBusy;
     private string? errorMessage;
@@ -107,6 +116,7 @@ else
 
             if (currentQuestion == null)
             {
+                score = await ContentApi.CompleteSessionAsync(sessionId);
                 isFinished = true;
             }
         }

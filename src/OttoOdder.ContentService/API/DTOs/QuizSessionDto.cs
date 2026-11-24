@@ -7,3 +7,4 @@ public record SelectAnswerRequest(Guid QuestionId, Guid AnswerId);
 public record PlayQuestionDto(Guid Id, string Text, List<PlayAnswerDto> Answers);
 public record PlayAnswerDto(Guid Id, string Text);
 public record PlayFeedbackDto(bool GuestWasRight, string RightAnswerText, string FactText);
+public record PlayScoreDto(int CorrectCount, int TotalQuestions, int Percent);

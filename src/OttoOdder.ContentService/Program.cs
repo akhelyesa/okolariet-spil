@@ -1,3 +1,4 @@
+using OttoOdder.ContentService.Infrastructure.Messaging;
 using OttoOdder.ContentService.Application.Interfaces;
 using OttoOdder.ContentService.Application.Services;
 using OttoOdder.ContentService.Infrastructure.Repositories;
@@ -23,6 +24,8 @@ builder.Services.AddScoped<IQuizRepository, QuizRepository>();
 builder.Services.AddScoped<QuizService>();
 builder.Services.AddSingleton<IQuizSessionRepository, QuizSessionRepository>();
 builder.Services.AddScoped<QuizPlayService>();
+builder.Services.AddDaprClient();
+builder.Services.AddScoped<IQuizEventPublisher, DaprQuizEventPublisher>();
 
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key mangler.");

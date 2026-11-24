@@ -65,4 +65,18 @@ public class QuizSessionsController : ControllerBase
             return NotFound(ex.Message);
         }
     }
+
+    [HttpPost("{sessionId:guid}/complete")]
+    public async Task<ActionResult<PlayScoreDto>> Complete(Guid sessionId)
+    {
+        try
+        {
+            var score = await _play.CompleteAsync(sessionId);
+            return Ok(new PlayScoreDto(score.CorrectCount, score.TotalQuestions, score.Percent));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound(ex.Message);
+        }
+    }
 }

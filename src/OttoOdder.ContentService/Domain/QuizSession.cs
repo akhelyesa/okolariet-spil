@@ -30,5 +30,33 @@ public class QuizSession
     _selected.Add(selectedAnswer);
 }
 
+    public QuizScore Complete(IReadOnlyList<Question> questions)
+    {
+        if (QuizIsCompleted)
+        {
+            throw new InvalidOperationException("Quizzen er allerede afsluttet.");
+        }
 
+        if (questions.Count == 0 || SelectedAnswers.Count != questions.Count)
+        {
+            throw new InvalidOperationException("Quizzen er ikke gennemført.");
+        }
+
+        CorrectCount = questions.Count(question =>
+        {
+            var chosen = SelectedAnswers.Single(a => a.QuestionId == question.Id);
+            return question.GetFeedback(chosen.AnswerId).GuestWasRight;
+        });
+
+        QuizIsCompleted = true;
+        QuizEndTime = DateTime.UtcNow;
+
+        var percent = (int)Math.Round(
+            100.0 * CorrectCount / questions.Count,
+            MidpointRounding.AwayFromZero);
+
+        return new QuizScore(CorrectCount, questions.Count, percent);
+    }
 }
+
+public record QuizScore(int CorrectCount, int TotalQuestions, int Percent);
