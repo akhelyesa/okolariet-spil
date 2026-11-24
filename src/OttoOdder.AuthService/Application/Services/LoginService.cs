@@ -22,27 +22,40 @@ public class LoginService
     }
 
     public async Task<string?> LoginAsync(
-        string username,
-        string password)
+    string username,
+    string password)
+{
+    username = username.Trim();
+
+    var user = await _userRepository
+        .GetUserByUsernameAsync(username);
+
+    if (user is null)
     {
-        var user = await _userRepository
-            .GetUserByUsernameAsync(username.Trim());
+        await SaveAttemptAsync(
+            username, null, false, "Ukendt brugernavn");
 
-        if (user is null)
-        {
-            return null;
-        }
-
-        var passwordIsCorrect =
-            _passwordService.VerifyPassword(user, password);
-
-        if (!passwordIsCorrect)
-        {
-            return null;
-        }
-
-        return _jwtService.GenerateToken(user);
+        return null;
     }
+
+    var passwordIsCorrect =
+        _passwordService.VerifyPassword(user, password);
+
+    if (!passwordIsCorrect)
+    {
+        await SaveAttemptAsync(
+            username, user.Id, false, "Forkert adgangskode");
+
+        return null;
+    }
+
+    var token = _jwtService.GenerateToken(user);
+
+    await SaveAttemptAsync(
+        username, user.Id, true, null);
+
+    return token;
+}
 
     private async Task SaveAttemptAsync(
         string username,
