@@ -4,6 +4,7 @@ namespace OttoOdder.AuthService.API.DTOs;
 public class LoginRequest
 {
     [Required]
+    [StringLength(100)]
     public string Username { get; set; } = string.Empty;
 
     [Required]

@@ -2,6 +2,9 @@
 
 @using OttoOdder.Web.ApiClients
 @using OttoOdder.Web.Models;
+@using OttoOdder.Web.Services
+@inject AdminSession Session
+@inject NavigationManager Navigation
 
 @inject ContentApiClient ContentApi
 
@@ -20,6 +23,8 @@
            @bind:event="oninput"
            placeholder="Skriv en titel" />
 </div>
+
+
 
 @if (_isLoading)
 {
@@ -75,6 +80,7 @@ else
     private string? _error;
     private bool _isLoading = true;
 
+
     private IEnumerable<QuizSummaryDto> FilteredQuizzes =>
         _quizzes.Where(quiz =>
             quiz.Title.Contains(
@@ -83,6 +89,11 @@ else
 
     protected override Task OnInitializedAsync()
     {
+        if (!Session.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/admin/login");
+            return Task.CompletedTask;
+        }
         return LoadQuizzesAsync();
     }
 

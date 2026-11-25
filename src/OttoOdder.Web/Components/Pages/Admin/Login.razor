@@ -1,3 +1,134 @@
 @page "/admin/login"
+@using System.ComponentModel.DataAnnotations
+@using OttoOdder.Web.ApiClients
+@using OttoOdder.Web.Services
+@inject AuthApiClient AuthApi
+@inject AdminSession Session
+@inject NavigationManager Navigation
 
-<PageTitle>Login</PageTitle>
+<PageTitle>Administratorlogin – GenbrugsByen</PageTitle>
+
+<main class="login-screen">
+    <section class="login-stage" aria-labelledby="login-title">
+        <img class="login-otter"
+             src="/images/odder.png"
+             alt="Otto Odder" />
+
+        <div class="login-panel">
+            <p class="login-eyebrow">GenbrugsByen</p>
+
+            <h1 id="login-title">Velkommen tilbage</h1>
+
+            <p class="login-description">
+                Log ind for at administrere quizzer og indhold.
+            </p>
+
+            <EditForm Model="_model"
+                      OnValidSubmit="LoginAsync"
+                      FormName="AdminLogin">
+
+                <DataAnnotationsValidator />
+
+                <fieldset disabled="@_isBusy">
+                    <div class="login-field">
+                        <label for="username">Brugernavn</label>
+
+                        <InputText id="username"
+                                   @bind-Value="_model.Username"
+                                   autocomplete="username"
+                                   maxlength="100" />
+
+                        <ValidationMessage
+                            For="@(() => _model.Username)" />
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">Adgangskode</label>
+
+                        <InputText id="password"
+                                   type="password"
+                                   @bind-Value="_model.Password"
+                                   autocomplete="current-password" />
+
+                        <ValidationMessage
+                            For="@(() => _model.Password)" />
+                    </div>
+
+                    @if (_error is not null)
+                    {
+                        <p class="login-error" role="alert">
+                            @_error
+                        </p>
+                    }
+
+                    <button class="login-button"
+                            type="submit"
+                            aria-busy="@_isBusy">
+                        @(_isBusy ? "Logger ind..." : "Log ind")
+                    </button>
+                </fieldset>
+            </EditForm>
+
+            <a class="back-link" href="/">
+                ← Tilbage til start
+            </a>
+        </div>
+    </section>
+</main>
+
+@code {
+    private readonly LoginForm _model = new();
+    private string? _error;
+    private bool _isBusy;
+
+    private async Task LoginAsync()
+    {
+        if (_isBusy)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        _error = null;
+
+        try
+        {
+            var token = await AuthApi.LoginAsync(
+                _model.Username,
+                _model.Password);
+
+            if (token is null)
+            {
+                _error = "Forkert brugernavn eller adgangskode";
+                return;
+            }
+
+            Session.LogIn(token);
+
+            Navigation.NavigateTo("/admin/quizzes");
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Login kunne ikke gennemføres. Prøv igen.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Login tog for lang tid. Prøv igen.";
+        }
+        finally
+        {
+            _model.Password = string.Empty;
+            _isBusy = false;
+        }
+    }
+
+    private class LoginForm
+    {
+        [Required(ErrorMessage = "Indtast dit brugernavn.")]
+        [StringLength(100)]
+        public string Username { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Indtast din adgangskode.")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

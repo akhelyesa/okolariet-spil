@@ -1,5 +1,6 @@
 using OttoOdder.Web.ApiClients;
 using OttoOdder.Web.Components;
+using OttoOdder.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,15 @@ builder.Services.AddHttpClient<ContentApiClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["ContentService:BaseUrl"]
         ?? throw new InvalidOperationException("ContentService:BaseUrl is not set"));
+});
+
+builder.Services.AddScoped<AdminSession>();
+builder.Services.AddHttpClient<AuthApiClient>(client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["AuthService:BaseUrl"]
+        ?? throw new InvalidOperationException("AuthService:BaseUrl is not set")
+    );
 });
 
 var app = builder.Build();
