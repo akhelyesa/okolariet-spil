@@ -3,6 +3,8 @@
 
 @using OttoOdder.Web.ApiClients
 @using OttoOdder.Web.Models
+@using OttoOdder.Web.Services
+@inject AdminSession Session
 
 @inject ContentApiClient ContentApi
 @inject NavigationManager Navigation
@@ -131,6 +133,11 @@ else if (_quiz is not null)
 
     protected override async Task OnParametersSetAsync()
     {
+        if (!Session.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/admin/login");
+            return;
+        }
         _isLoading = true;
         _error = null;
         _quiz = null;

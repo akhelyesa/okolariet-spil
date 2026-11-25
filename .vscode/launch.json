@@ -39,7 +39,7 @@
       "serverReadyAction": {
         "action": "openExternally",
         "pattern": "\\bNow listening on:\\s+https://localhost:([0-9]+)",
-        "uriFormat": "https://localhost:%s/admin/quizzes"
+        "uriFormat": "https://localhost:%s/"
       }
     }
   ],

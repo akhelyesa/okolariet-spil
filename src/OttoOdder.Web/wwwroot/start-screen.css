@@ -94,6 +94,33 @@ html, body {
     outline-offset: 2px;
 }
 
+.admin-login {
+    position: absolute;
+    right: 3%;
+    bottom: 4%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 8px 16px;
+    border-radius: 7px;
+    background: #75483f;
+    color: #fff;
+    font: 600 clamp(12px, 1.6cqw, 16px) "Segoe UI", Arial, sans-serif;
+    text-decoration: none;
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.14);
+}
+
+.admin-login:hover {
+    background: #603b33;
+}
+
+.admin-login:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
 .status {
     color: #cfe3ee;
     font: 14px / 1.4 system-ui, sans-serif;

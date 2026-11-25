@@ -1,0 +1,152 @@
+.login-screen {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: #1b2a33;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.login-stage {
+    position: relative;
+    width: min(100%, 1041px);
+    min-height: 620px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 40px 6%;
+    background: url("/images/baggrund.png") center / cover no-repeat;
+    overflow: hidden;
+}
+
+.login-otter {
+    position: absolute;
+    left: 2%;
+    bottom: 0;
+    width: 39%;
+    max-height: 90%;
+    object-fit: contain;
+    object-position: bottom;
+    pointer-events: none;
+}
+
+.login-panel {
+    position: relative;
+    width: 48%;
+    box-sizing: border-box;
+    padding: 32px;
+    border-radius: 18px;
+    background: #fffdf4;
+    box-shadow: 0 12px 32px rgb(27 42 51 / 18%);
+    color: #24352d;
+}
+
+.login-eyebrow {
+    margin: 0 0 8px;
+    color: #805045;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+h1 {
+    margin: 0 0 12px;
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.15;
+}
+
+.login-description {
+    margin: 0 0 24px;
+    line-height: 1.5;
+}
+
+fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.login-field {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.login-field ::deep input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #92998d;
+    border-radius: 8px;
+    background: white;
+    color: #24352d;
+    font: inherit;
+}
+
+.login-field ::deep input:focus-visible {
+    outline: 3px solid #517161;
+    outline-offset: 2px;
+}
+
+::deep .validation-message,
+.login-error {
+    margin-top: 6px;
+    color: #9b2929;
+    font-size: 0.9rem;
+}
+
+.login-button {
+    width: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: 8px;
+    background: #a8665a;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: #905347;
+}
+
+.login-button:focus-visible,
+.back-link:focus-visible {
+    outline: 3px solid #24352d;
+    outline-offset: 3px;
+}
+
+fieldset:disabled .login-button {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #405d4b;
+}
+
+@media (max-width: 650px) {
+    .login-stage {
+        min-height: 100dvh;
+        padding: 28px 18px 170px;
+        justify-content: center;
+    }
+
+    .login-panel {
+        width: min(100%, 420px);
+        padding: 26px;
+    }
+
+    .login-otter {
+        left: 50%;
+        width: 130px;
+        transform: translateX(-50%);
+    }
+}
