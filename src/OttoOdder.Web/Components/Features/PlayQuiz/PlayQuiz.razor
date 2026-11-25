@@ -6,51 +6,68 @@
 
 <PageTitle>Quiz</PageTitle>
 
-@if (!string.IsNullOrEmpty(errorMessage))
-{
-    <p>@errorMessage</p>
-    <button type="button" @onclick="GoHome">Tilbage</button>
-}
-else if (isFinished)
-{
-    @if (score is not null)
-    {
-        <p>@score.CorrectCount rigtige ud af @score.TotalQuestions</p>
-        <p>@score.Percent %</p>
-    }
-    else
-    {
-        <p>Quizzen er færdig</p>
-    }
-    <button type="button" @onclick="GoHome">Tilbage</button>
-}
-else if (currentQuestion == null)
-{
-    <p>Henter spørgsmål...</p>
-}
-else
-{
-    <h2>@currentQuestion.Text</h2>
-
-    @if (feedback is null)
-    {
-        @foreach (var answer in currentQuestion.Answers)
+<div class="quiz">
+    <div class="quiz__box">
+        @if (!string.IsNullOrEmpty(errorMessage))
         {
-            <button type="button" disabled="@isBusy" @onclick="() => SelectAnswerAsync(answer.Id)">
-                @answer.Text
-            </button>
+            <p class="quiz__message">@errorMessage</p>
+            <button type="button" class="quiz__back" @onclick="GoHome">Tilbage</button>
         }
-    }
-    else
-    {
-        <p style="color: @( feedback.GuestWasRight ? "green" : "red" )">
-            @(feedback.GuestWasRight ? "✓ Rigtigt" : "✗ Forkert")
-        </p>
-        <p><strong>Rigtigt svar:</strong> @feedback.RightAnswerText</p>
-        <p>@feedback.FactText</p>
-        <button type="button" @onclick="NextAsync">Næste</button>
-    }
-}
+        else if (isFinished)
+        {
+            @if (score is not null)
+            {
+                <p class="quiz__score">@score.Percent %</p>
+                <p class="quiz__result">
+                    @score.CorrectCount rigtige ud af @score.TotalQuestions
+                </p>
+            }
+            else
+            {
+                <p class="quiz__message">Quizzen er færdig</p>
+            }
+            <button type="button" class="quiz__back" @onclick="GoHome">Tilbage</button>
+        }
+        else if (currentQuestion == null)
+        {
+            <p class="quiz__message">Henter spørgsmål...</p>
+        }
+        else
+        {
+            <header class="quiz__top">
+                <span class="quiz__progress">Spørgsmål @questionIndex</span>
+            </header>
+
+            <h2 class="quiz__question">@currentQuestion.Text</h2>
+
+            @if (feedback is null)
+            {
+                <div class="quiz__answers">
+                    @foreach (var answer in currentQuestion.Answers)
+                    {
+                        <button type="button"
+                                class="quiz__choice"
+                                disabled="@isBusy"
+                                @onclick="() => SelectAnswerAsync(answer.Id)">
+                            @answer.Text
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="quiz__feedback @(feedback.GuestWasRight ? "quiz__feedback--ok" : "quiz__feedback--bad")">
+                    @(feedback.GuestWasRight ? "Rigtigt!" : "Forkert")
+                </p>
+                <p class="quiz__fact">
+                    <strong>Rigtigt svar:</strong> @feedback.RightAnswerText
+                </p>
+                <p class="quiz__fact">@feedback.FactText</p>
+                <button type="button" class="quiz__next" @onclick="NextAsync">Næste</button>
+            }
+        }
+    </div>
+</div>
 
 @code {
     [Parameter]
@@ -63,6 +80,7 @@ else
     private bool isFinished;
     private bool isBusy;
     private string? errorMessage;
+    private int questionIndex = 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -74,6 +92,10 @@ else
             if (currentQuestion == null)
             {
                 isFinished = true;
+            }
+            else 
+            {
+                questionIndex = 1;
             }
         }
         catch (Exception)
@@ -118,6 +140,10 @@ else
             {
                 score = await ContentApi.CompleteSessionAsync(sessionId);
                 isFinished = true;
+            }
+            else
+            {
+                questionIndex++;
             }
         }
         catch (Exception)
