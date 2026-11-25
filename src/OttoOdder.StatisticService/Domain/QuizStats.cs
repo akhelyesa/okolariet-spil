@@ -1,5 +1,3 @@
 namespace OttoOdder.StatisticService.Domain;
 
-public class QuizStats
-{
-}
+public record QuizStats(int AveragePercent, int ResultCount);

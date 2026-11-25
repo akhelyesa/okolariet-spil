@@ -1,17 +1,24 @@
+using OttoOdder.StatisticService.Application.Handlers;
+using OttoOdder.StatisticService.Application.Interfaces;
+using OttoOdder.StatisticService.Application.Services;
+using OttoOdder.StatisticService.Domain;
+using OttoOdder.StatisticService.Infrastructure.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddControllers().AddDapr();
+builder.Services.AddDaprClient();
 
-builder.Services.AddControllers();
+builder.Services.AddSingleton<IQuizResultRepository, QuizResultRepository>();
+builder.Services.AddSingleton<ScoreCalculator>();
+builder.Services.AddScoped<QuizCompletedHandler>();
+builder.Services.AddScoped<QuizStatisticsService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
+app.MapSubscribeHandler();
 app.MapControllers();
 
 app.Run();

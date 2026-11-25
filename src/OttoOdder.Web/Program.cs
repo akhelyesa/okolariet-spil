@@ -22,6 +22,12 @@ builder.Services.AddHttpClient<AuthApiClient>(client =>
     );
 });
 
+builder.Services.AddHttpClient<StatisticsApiClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["StatisticsService:BaseUrl"]
+        ?? throw new InvalidOperationException("StatisticsService:BaseUrl is not set"));
+});
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

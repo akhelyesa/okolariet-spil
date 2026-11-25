@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 @using OttoOdder.Web.ApiClients
 @inject ContentApiClient ContentApi
+@inject StatisticsApiClient StatisticsApi
 @inject NavigationManager Navigation
 
 <PageTitle>Quiz</PageTitle>
@@ -21,6 +22,10 @@
                 <p class="quiz__result">
                     @score.CorrectCount rigtige ud af @score.TotalQuestions
                 </p>
+                @if (weeklyStats is not null)
+                {
+                    <p class="quiz__result">Gennemsnit de sidste 7 dage: @weeklyStats.AveragePercent %</p>
+                }
             }
             else
             {
@@ -77,6 +82,7 @@
     private PlayQuestionDto? currentQuestion;
     private PlayFeedbackDto? feedback;
     private PlayScoreDto? score;
+    private QuizStatsDto? weeklyStats;
     private bool isFinished;
     private bool isBusy;
     private string? errorMessage;
@@ -93,7 +99,7 @@
             {
                 isFinished = true;
             }
-            else 
+            else
             {
                 questionIndex = 1;
             }
@@ -140,6 +146,15 @@
             {
                 score = await ContentApi.CompleteSessionAsync(sessionId);
                 isFinished = true;
+
+                try
+                {
+                    weeklyStats = await StatisticsApi.GetWeeklyAsync(QuizId);
+                }
+                catch (Exception)
+                {
+                    weeklyStats = null;
+                }
             }
             else
             {
