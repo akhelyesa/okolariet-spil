@@ -1,5 +1,3 @@
 namespace OttoOdder.StatisticService.API.DTOs;
 
-public class QuizStatsDto
-{
-}
+public record QuizStatsDto(int AveragePercent, int ResultCount);
