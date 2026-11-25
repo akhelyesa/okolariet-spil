@@ -10,69 +10,71 @@
 
 <PageTitle>Administrer quizzer</PageTitle>
 
-<h1>Administrer quizzer</h1>
+<div class="admin">
+    <div class="admin__wrap">
+        <header class="admin__header">
+            <h1 class="admin__title">Administrer quizzer</h1>
+            <a class="admin__btn" href="/admin/quizzes/new">Opret quiz</a>
+        </header>
 
-<a href="/admin/quizzes/new">Opret quiz</a>
+        <div class="admin__search">
+            <label for="search">Søg efter quiz</label>
+            <input id="search"
+                   type="search"
+                   @bind="_searchText"
+                   @bind:event="oninput"
+                   placeholder="Skriv en titel" />
+        </div>
 
-<div>
-    <label for="search">Søg efter quiz</label>
-
-    <input id="search"
-           type="search"
-           @bind="_searchText"
-           @bind:event="oninput"
-           placeholder="Skriv en titel" />
+        @if (_isLoading)
+        {
+            <p class="admin__message">Henter quizzer...</p>
+        }
+        else if (_error is not null)
+        {
+            <p class="admin__alert" role="alert">@_error</p>
+            <button type="button" class="admin__btn admin__btn--secondary" @onclick="LoadQuizzesAsync">
+                Prøv igen
+            </button>
+        }
+        else if (_quizzes.Count == 0)
+        {
+            <p class="admin__message">Der er endnu ingen quizzer.</p>
+        }
+        else if (!FilteredQuizzes.Any())
+        {
+            <p class="admin__message">Ingen quizzer matcher søgningen.</p>
+        }
+        else
+        {
+            <div class="admin__table-wrap">
+                <table class="admin__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Titel</th>
+                            <th scope="col">Sværhedsgrad</th>
+                            <th scope="col">Handling</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var quiz in FilteredQuizzes)
+                        {
+                            <tr @key="quiz.Id">
+                                <td>@quiz.Title</td>
+                                <td>
+                                    <span class="admin__badge">@GetDifficultyText(quiz.Difficulty)</span>
+                                </td>
+                                <td>
+                                    <a href="@($"/admin/quizzes/{quiz.Id}/edit")">Rediger</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>
-
-
-
-@if (_isLoading)
-{
-    <p>Henter quizzer...</p>
-}
-else if (_error is not null)
-{
-    <p role="alert">@_error</p>
-
-    <button type="button" @onclick="LoadQuizzesAsync">
-        Prøv igen
-    </button>
-}
-else if (_quizzes.Count == 0)
-{
-    <p>Der er endnu ingen quizzer.</p>
-}
-else if (!FilteredQuizzes.Any())
-{
-    <p>Ingen quizzer matcher søgningen.</p>
-}
-else
-{
-    <table>
-        <thead>
-            <tr>
-                <th scope="col">Titel</th>
-                <th scope="col">Sværhedsgrad</th>
-                <th scope="col">Handling</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var quiz in FilteredQuizzes)
-            {
-                <tr @key="quiz.Id">
-                    <td>@quiz.Title</td>
-                    <td>@GetDifficultyText(quiz.Difficulty)</td>
-                    <td>
-                        <a href="@($"/admin/quizzes/{quiz.Id}/edit")">
-                            Rediger
-                        </a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
 
 @code {
     private List<QuizSummaryDto> _quizzes = [];
