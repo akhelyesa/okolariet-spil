@@ -24,8 +24,11 @@ services:
       AuthService__BaseUrl: http://authservice:8080/
       ASPNETCORE_ENVIRONMENT: Development
       ContentService__BaseUrl: http://contentservice:8080/
+      StatisticsService__BaseUrl: http://statisticsservice:8080/
     depends_on:
       contentservice:
+        condition: service_started
+      statisticsservice:
         condition: service_started
   content-db:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -108,7 +111,88 @@ services:
       auth-db:
         condition: service_healthy
 
+  statistics-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${STATISTICS_DB_PASSWORD:?Angiv STATISTICS_DB_PASSWORD}
+    volumes:
+      - statistics-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          SQLCMDPASSWORD="$${MSSQL_SA_PASSWORD}"
+          /opt/mssql-tools18/bin/sqlcmd
+          -S localhost -U sa -C -b -Q "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  statisticsservice:
+    image: ghcr.io/akhelyesa/okolariet-spil-statisticsservice:latest
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    build:
+      context: .
+      dockerfile: src/OttoOdder.StatisticService/Dockerfile
+    ports:
+      - "127.0.0.1:5083:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__StatisticsDatabase: "Server=statistics-db,1433;Database=OttoOdderStatistics;User Id=sa;Password=${STATISTICS_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      Database__ApplyMigrations: "true"
+    depends_on:
+      statistics-db:
+        condition: service_healthy
+
+  redis:
+      image: redis:7-alpine
+      ports:
+      - "127.0.0.1:6379:6379"
+
+  contentservice-dapr:
+    image: daprio/daprd:1.16.0
+    command:
+      - "./daprd"
+      - "-app-id"
+      - "contentservice"
+      - "-app-port"
+      - "8080"
+      - "-dapr-http-port"
+      - "3500"
+      - "-components-path"
+      - "/components"
+    volumes:
+      - ./dapr/components:/components:ro
+    depends_on:
+      - contentservice
+      - redis
+    network_mode: "service:contentservice"
+
+  statisticsservice-dapr:
+    image: daprio/daprd:1.16.0
+    command:
+      - "./daprd"
+      - "-app-id"
+      - "statisticsservice"
+      - "-app-port"
+      - "8080"
+      - "-dapr-http-port"
+      - "3500"
+      - "-components-path"
+      - "/components"
+    volumes:
+      - ./dapr/components:/components:ro
+    depends_on:
+      - statisticsservice
+      - redis
+    network_mode: "service:statisticsservice"
+
 volumes:
   auth-data:
   content-data:
+  statistics-data:
   blazor-data:

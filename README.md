@@ -163,6 +163,9 @@ docker compose logs --tail 50 authservice contentservice
 | Offentlig quizoversigt, GET | `http://localhost:5081/api/quizzes` |
 | Admin-quizoversigt, GET | `http://localhost:5081/api/admin/quizzes` |
 | Blazor | `http://localhost:5082` |
+| StatisticService, GET gennemsnit | `http://localhost:5083/api/statistics/{quizId}` |
+
+Fra et rent klon: `docker compose --env-file .env up --build`
 
 Brug **HTTP**, ikke HTTPS, til denne lokale Docker-opsætning.
 
