@@ -28,7 +28,20 @@ GHCR_USERNAME=dit-github-brugernavn
 GHCR_TOKEN='DIN_GITHUB_TOKEN'
 
 JWT_KEY='DIN_GENEREREDE_JWT_NØGLE'
+
+CERT_PASSWORD='DIN_CERT_ADGANGSKODE'
 ```
+
+`CERT_PASSWORD` skal matche adgangskoden til `certs/aspnetapp.pfx`. Filen `.pfx` ligger ikke i git.
+
+Lav certifikatet én gang på din PC, i projektmappen:
+
+```powershell
+New-Item -ItemType Directory -Force -Path certs
+dotnet dev-certs https -ep "$PWD\certs\aspnetapp.pfx" -p "DIN_CERT_ADGANGSKODE"
+```
+
+Brug samme tekst i `-p` som i `CERT_PASSWORD` i `.env`.
 
 Brug ikke mellemrum omkring `=`. Enkelte anførselstegn sikrer, at eksempelvis `$` behandles som en del af værdien.
 
@@ -164,10 +177,14 @@ docker compose logs --tail 50 authservice contentservice
 | Admin-quizoversigt, GET | `http://localhost:5081/api/admin/quizzes` |
 | Blazor | `http://localhost:5082` |
 | StatisticService, GET gennemsnit | `http://localhost:5083/api/statistics/{quizId}` |
+| AuthService-login HTTPS, POST | `https://localhost:5480/api/auth/login` |
+| Content HTTPS | `https://localhost:5481` |
+| Blazor HTTPS | `https://localhost:5482` |
+| StatisticService HTTPS, GET gennemsnit | `https://localhost:5483/api/statistics/{quizId}` |
 
 Fra et rent klon: `docker compose --env-file .env up --build`
 
-Brug **HTTP**, ikke HTTPS, til denne lokale Docker-opsætning.
+Udefra bruges HTTPS på 5480–5483. HTTP 5080–5083 virker stadig. Kald inde i Docker-netværket er `http://` mellem containere, fordi certifikatet er `CN=localhost`.
 
 Admin-endpoints kræver et gyldigt JWT-access-token med rollen `Admin`.
 
