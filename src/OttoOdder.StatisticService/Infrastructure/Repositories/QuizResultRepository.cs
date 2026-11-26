@@ -1,24 +1,34 @@
-using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
 using OttoOdder.StatisticService.Application.Interfaces;
 using OttoOdder.StatisticService.Domain;
+using OttoOdder.StatisticService.Infrastructure.Data;
 
 namespace OttoOdder.StatisticService.Infrastructure.Repositories;
 
 public class QuizResultRepository : IQuizResultRepository
 {
-    private readonly ConcurrentDictionary<Guid, QuizResult> _results = new();
+    private readonly StatisticsDbContext _context;
 
-    public Task AddAsync(QuizResult result)
+    public QuizResultRepository(StatisticsDbContext context)
     {
-        _results[result.Id] = result;
-        return Task.CompletedTask;
+        _context = context;
     }
 
-    public Task<IReadOnlyList<QuizResult>> GetRecentAsync(Guid quizId, DateTime fromUtc)
+    public async Task AddAsync(QuizResult result)
     {
-        IReadOnlyList<QuizResult> matches = _results.Values
+        _context.QuizResults.Add(result);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<IReadOnlyList<QuizResult>> GetRecentAsync(Guid quizId, DateTime fromUtc)
+    {
+        await _context.QuizResults
+            .Where(r => r.CompletedAt < fromUtc)
+            .ExecuteDeleteAsync();
+
+        return await _context.QuizResults
+            .AsNoTracking()
             .Where(r => r.QuizId == quizId && r.CompletedAt >= fromUtc)
-            .ToList();
-        return Task.FromResult(matches);
+            .ToListAsync();
     }
 }

@@ -50,6 +50,8 @@ jobs:
             image: authservice
           - project: OttoOdder.ContentService
             image: contentservice
+          - project: OttoOdder.StatisticService
+            image: statisticsservice
           - project: OttoOdder.Web
             image: blazor
 
