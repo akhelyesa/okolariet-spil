@@ -8,4 +8,5 @@ public class SaveQuestionDto
     public string Text { get; set; } = "";
     public string FactText { get; set; } = "";
     public List<SaveAnswerDto> Answers { get; set; } = [];
+    public byte[]? RowVersion { get; set; }
 }

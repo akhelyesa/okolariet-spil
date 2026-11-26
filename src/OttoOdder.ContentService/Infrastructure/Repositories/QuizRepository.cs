@@ -145,6 +145,9 @@ public class QuizRepository : IQuizRepository
 
         existingQuestion.Text = question.Text;
         existingQuestion.FactText = question.FactText;
+        _context.Entry(existingQuestion)
+        .Property(q => q.RowVersion)
+        .OriginalValue = question.RowVersion;
 
         var answerIds = question.Answers
             .Where(a => a.Id != Guid.Empty)
@@ -192,6 +195,13 @@ public class QuizRepository : IQuizRepository
             "Ændringen kunne ikke gemmes. Et spørgsmål eller svar, " +
             "der forsøges slettet, bruges i spilhistorikken.",
             ex);
+    }
+    catch (DbUpdateConcurrencyException ex)
+    {
+        throw new InvalidOperationException(
+                "Spørgsmålet er ændret af en anden. Hent quizzen igen, og gem derefter.",
+            ex);
+
     }
 }
 

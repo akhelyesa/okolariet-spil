@@ -7,6 +7,7 @@ public class Question
     public string Text { get; set; } = "";
     public string FactText { get; set; } = "";
     public List<Answer> Answers { get; set; } = [];
+    public byte[] RowVersion { get; set; } = [];
 
     public Question(Guid quizId, string text, string factText)
     {

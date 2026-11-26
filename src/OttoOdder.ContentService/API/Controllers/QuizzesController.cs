@@ -67,7 +67,10 @@ public class QuizzesController : ControllerBase
         var question = new Question(
             quiz.Id,
             questionDto.Text,
-            questionDto.FactText);
+            questionDto.FactText)
+        {
+            Id = questionDto.Id ?? Guid.Empty
+        };
 
         foreach (var answerDto in questionDto.Answers)
         {
@@ -134,7 +137,8 @@ public async Task<IActionResult> Update(Guid id, SaveQuizDto dto)
             questionDto.Text,
             questionDto.FactText)
         {
-            Id = questionDto.Id ?? Guid.Empty
+            Id = questionDto.Id ?? Guid.Empty,
+            RowVersion = questionDto.RowVersion ?? []
         };
 
         foreach (var answerDto in questionDto.Answers)

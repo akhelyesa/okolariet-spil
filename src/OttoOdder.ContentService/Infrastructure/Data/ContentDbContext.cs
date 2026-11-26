@@ -27,6 +27,10 @@ public class ContentDbContext : DbContext
         .Property(q => q.Id)
         .ValueGeneratedNever();
 
+        modelBuilder.Entity<Question>()
+        .Property(q => q.RowVersion)
+        .IsRowVersion();
+
         modelBuilder.Entity<Answer>()
         .Property(a => a.Id)
         .ValueGeneratedNever();
