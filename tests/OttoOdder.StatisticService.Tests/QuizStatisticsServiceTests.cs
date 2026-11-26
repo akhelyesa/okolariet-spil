@@ -37,6 +37,29 @@ public class QuizStatisticsServiceTests
         Assert.Null(stats);
     }
     
+    [Fact]
+    public async Task ManyConcurrentCompletes_SameQuiz_KeepsAllResults()
+    {
+        var repo = new FakeQuizResultRepository();
+        var handler = new QuizCompletedHandler(repo);
+        var service = new QuizStatisticsService(repo, new ScoreCalculator());
+        var quizId = Guid.NewGuid();
+        const int concurrentCompletes = 50;
+
+        await Parallel.ForEachAsync(
+            Enumerable.Range(0, concurrentCompletes),
+            async (item, stopToken) => 
+            {
+                await handler.HandleAsync(Event(quizId, 80, DateTime.UtcNow));
+            });
+        
+        var stats = await service.GetWeeklyAsync(quizId);
+
+        Assert.NotNull(stats);
+        Assert.Equal(concurrentCompletes, stats.ResultCount);
+        Assert.Equal(80, stats.AveragePercent);
+    }
+    
     private static QuizCompletedEvent Event(Guid quizId, int percent, DateTime completedAt)
     {
         return new QuizCompletedEvent
@@ -51,20 +74,27 @@ public class QuizStatisticsServiceTests
 
     private class FakeQuizResultRepository : IQuizResultRepository
     {
+        private readonly object _gate = new();
         public List<QuizResult> Items { get; set; } = new();
 
         public Task AddAsync(QuizResult result)
         {
-            Items.Add(result);
+            lock (_gate)
+            {
+                Items.Add(result);
+            }
             return Task.CompletedTask;
         }
 
         public Task<IReadOnlyList<QuizResult>> GetRecentAsync(Guid quizId, DateTime fromUtc)
         {
-            IReadOnlyList<QuizResult> matches = Items
-            .Where(r => r.QuizId == quizId && r.CompletedAt >= fromUtc)
-            .ToList();
-            return Task.FromResult(matches);
+            lock (_gate)
+            {
+                IReadOnlyList<QuizResult> matches = Items
+                    .Where(r => r.QuizId == quizId && r.CompletedAt >= fromUtc)
+                    .ToList();
+                return Task.FromResult(matches);
+            }
         }
     }
 
