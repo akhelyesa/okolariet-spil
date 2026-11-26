@@ -1,0 +1,299 @@
+@page "/affaldshierarki"
+
+<PageTitle>Affaldshierarkiet – GenbrugsByen</PageTitle>
+
+<main class="hierarchy-page">
+    <div class="hierarchy-shell">
+        <header class="hierarchy-nav">
+            <div class="nav-controls">
+                <a class="home-link" href="/">← Hjem</a>
+                <button class="restart-action" type="button" @onclick="ResetActivity">↻ Start forfra</button>
+            </div>
+            <span class="area-label">Lær med Otto</span>
+        </header>
+
+        <section class="hierarchy-intro" aria-labelledby="hierarchy-title">
+            <div>
+                <p class="eyebrow">Affaldshierarkiet</p>
+                <h1 id="hierarchy-title">Giv tingene en chance mere</h1>
+                <p class="intro-text">Tryk på et trin. Otto viser dig, hvordan vi passer på ressourcerne.</p>
+            </div>
+            <div class="mode-switch" aria-label="Vælg aktivitet">
+                <button type="button" class="@(!_showChallenge ? "active" : null)"
+                        aria-pressed="@((!_showChallenge).ToString().ToLowerInvariant())"
+                        @onclick="ShowExplorer">Udforsk de fem trin</button>
+                <button type="button" class="@(_showChallenge ? "active" : null)"
+                        aria-pressed="@(_showChallenge.ToString().ToLowerInvariant())"
+                        @onclick="OpenChallenge">Prøv med Otto</button>
+            </div>
+        </section>
+
+        @if (!_showChallenge)
+        {
+            <div class="explore-grid">
+                <section class="pyramid-card" aria-label="Affaldshierarkiets fem trin">
+                    <div class="section-heading">
+                        <span class="section-kicker">Tryk og opdag</span>
+                        <span class="visited-count">@_visited.Count af 5 udforsket</span>
+                    </div>
+                    <p class="pyramid-caption">Vi starter øverst, når det er muligt</p>
+
+                    <div class="pyramid">
+                        @for (var i = 0; i < Levels.Length; i++)
+                        {
+                            var index = i;
+                            var level = Levels[index];
+                            <button type="button"
+                                    class="pyramid-step level-@index @(_selectedLevel == index ? "selected" : null)"
+                                    aria-pressed="@((_selectedLevel == index).ToString().ToLowerInvariant())"
+                                    aria-controls="hierarchy-detail"
+                                    @onclick="() => SelectLevel(index)">
+                                <span class="step-number">@(index + 1)</span>
+                                <span class="step-copy"><strong>@level.Title</strong><span>@level.ShortDescription</span></span>
+                                <span class="step-mark" aria-hidden="true">@(_selectedLevel == index ? "→" : _visited.Contains(index) ? "✓" : "+")</span>
+                            </button>
+                        }
+                    </div>
+
+                    <p class="pyramid-note">Øverst bevarer vi mest muligt. Nederst er den sidste løsning.</p>
+                </section>
+
+                <section id="hierarchy-detail" class="detail-card" aria-live="polite" aria-atomic="true">
+                    <span class="detail-badge">Trin @(_selectedLevel + 1) af 5</span>
+                    <h2>@SelectedLevel.Title</h2>
+
+                    <div class="otto-tip">
+                        <img src="/images/odder.png" alt="Otto Odder" />
+                        <div><strong>Otto forklarer</strong><p>@SelectedLevel.Description</p></div>
+                    </div>
+
+                    <div class="example-box">
+                        <span class="section-kicker">Prøv at forestille dig</span>
+                        <h3>@SelectedLevel.ExampleTitle</h3>
+                        <p>@SelectedLevel.Example</p>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button class="primary-action" type="button" @onclick="NextLevel">
+                            @(_selectedLevel == Levels.Length - 1 ? "Prøv med Otto →" : "Udforsk næste trin →")
+                        </button>
+                    </div>
+                </section>
+            </div>
+        }
+        else if (_questionIndex < Challenges.Length)
+        {
+            var question = Challenges[_questionIndex];
+            <section class="challenge-card" aria-labelledby="challenge-title">
+                <div class="challenge-progress">
+                    <span class="section-kicker">Hjælp Otto · Opgave @(_questionIndex + 1) af @Challenges.Length</span>
+                    <progress value="@_questionIndex" max="@Challenges.Length" aria-label="Gennemførte opgaver"></progress>
+                </div>
+
+                <div class="challenge-grid">
+                    <div class="challenge-otto">
+                        <img src="/images/odder.png" alt="Otto Odder" />
+                        <p>Hvor hører handlingen hjemme?</p>
+                    </div>
+                    <div class="challenge-content">
+                        <h2 id="challenge-title" tabindex="-1" @ref="_questionHeading">@question.Title</h2>
+                        <p class="scenario">@question.Scenario</p>
+
+                        @if (!_selectedAnswer.HasValue)
+                        {
+                            <div class="answer-options" role="group" aria-label="Vælg et trin">
+                                @for (var i = 0; i < question.Options.Length; i++)
+                                {
+                                    var optionIndex = i;
+                                    var levelIndex = question.Options[optionIndex];
+                                    <button type="button" class="answer-option"
+                                            @onclick="() => ChooseAnswer(levelIndex)">
+                                        <span class="answer-letter">@((char)('A' + optionIndex))</span>
+                                        <span>@Levels[levelIndex].Title</span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="answer-feedback" role="status">
+                                <p class="selected-answer">Du valgte: @Levels[_selectedAnswer.Value].Title</p>
+                                <strong>@(_selectedAnswer == question.CorrectLevel ? "Godt set!" : "Lad os blive klogere sammen.")</strong>
+                                <p>@question.Explanation</p>
+                            </div>
+                            <button class="primary-action" type="button" @onclick="NextQuestion">
+                                @(_questionIndex == Challenges.Length - 1 ? "Se dit resultat →" : "Næste opgave →")
+                            </button>
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="finish-card" aria-labelledby="challenge-title">
+                <img src="/images/odder.png" alt="Otto Odder" />
+                <div>
+                    <p class="eyebrow">Tak for hjælpen!</p>
+                    <h2 id="challenge-title" tabindex="-1" @ref="_questionHeading">Du har udforsket alle fem trin.</h2>
+                    <p class="result-score">@(_correctAnswers * 100 / Challenges.Length) % rigtige</p>
+                    <p>@_correctAnswers af @Challenges.Length svar var rigtige. Godt hjulpet!</p>
+                    <p>Hver ting, vi holder i brug, er en chance for at undgå nyt affald.</p>
+                    <div class="finish-actions">
+                        <button class="primary-action" type="button" @onclick="StartChallenge">Prøv igen</button>
+                        <button class="secondary-action" type="button" @onclick="ShowExplorer">Se de fem trin</button>
+                    </div>
+                </div>
+            </section>
+        }
+
+        <footer class="hierarchy-footer">
+            <span>Små valg. Mere liv til ressourcerne.</span>
+            <span>Fagligt grundlag: Miljøstyrelsen</span>
+        </footer>
+    </div>
+</main>
+
+@code {
+    private int _selectedLevel;
+    private readonly HashSet<int> _visited = [0];
+    private bool _showChallenge;
+    private int _questionIndex;
+    private int? _selectedAnswer;
+    private int _correctAnswers;
+    private bool _focusQuestion;
+    private ElementReference _questionHeading;
+
+    private HierarchyLevel SelectedLevel => Levels[_selectedLevel];
+
+    private void SelectLevel(int index)
+    {
+        _selectedLevel = index;
+        _visited.Add(index);
+    }
+
+    private void NextLevel()
+    {
+        if (_selectedLevel == Levels.Length - 1)
+        {
+            StartChallenge();
+            return;
+        }
+
+        SelectLevel(_selectedLevel + 1);
+    }
+
+    private void ShowExplorer()
+    {
+        _showChallenge = false;
+        _focusQuestion = false;
+    }
+
+    private void ResetActivity()
+    {
+        if (_showChallenge)
+        {
+            StartChallenge();
+            return;
+        }
+
+        _visited.Clear();
+        SelectLevel(0);
+    }
+
+    private void OpenChallenge()
+    {
+        if (!_showChallenge)
+        {
+            StartChallenge();
+        }
+    }
+
+    private void StartChallenge()
+    {
+        _showChallenge = true;
+        _questionIndex = 0;
+        _selectedAnswer = null;
+        _correctAnswers = 0;
+        _focusQuestion = true;
+    }
+
+    private void ChooseAnswer(int levelIndex)
+    {
+        if (_selectedAnswer.HasValue || _questionIndex >= Challenges.Length)
+        {
+            return;
+        }
+
+        _selectedAnswer = levelIndex;
+
+        if (levelIndex == Challenges[_questionIndex].CorrectLevel)
+        {
+            _correctAnswers++;
+        }
+    }
+
+    private void NextQuestion()
+    {
+        if (!_selectedAnswer.HasValue)
+        {
+            return;
+        }
+
+        _questionIndex++;
+        _selectedAnswer = null;
+        _focusQuestion = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusQuestion)
+        {
+            _focusQuestion = false;
+            await _questionHeading.FocusAsync(preventScroll: true);
+        }
+    }
+
+    private record HierarchyLevel(string Title, string ShortDescription, string Description,
+        string ExampleTitle, string Example, string Tip);
+
+    private record Challenge(string Title, string Scenario, int CorrectLevel, int[] Options, string Explanation);
+
+    private static readonly HierarchyLevel[] Levels =
+    [
+        new("Forebyggelse", "Undgå, at affald opstår",
+            "Brug dine ting længere. Når vi genbruger og reparerer, før ting bliver til affald, kan vi undgå nyt affald.",
+            "Din drikkedunk tager med igen", "Fyld din egen drikkedunk i stedet for at købe endnu en engangsflaske.",
+            "Det bedste affald er det, vi slet ikke skaber."),
+        new("Forberedelse til genbrug", "Gør affald klar til at blive brugt igen",
+            "En ting er blevet til affald. Kontrol, rengøring eller reparation gør den klar til at blive brugt igen.",
+            "En afleveret cykel får nyt liv", "Cyklen var afleveret som affald. Et lappet dæk og et sikkerhedstjek gør den klar igen.",
+            "Tingen er stadig en cykel. Materialet behøver ikke blive lavet om."),
+        new("Genanvendelse", "Brug materialerne i nye produkter",
+            "Materialerne i affaldet bliver behandlet og brugt til at fremstille nye produkter.",
+            "Glas bliver til nyt glas", "Sorterede glasflasker smeltes om, så glasset kan bruges i nye produkter.",
+            "Genbrug beholder tingen. Genanvendelse bruger materialet."),
+        new("Anden nyttiggørelse", "Udnyt affaldet på en anden måde",
+            "Affald kan gøre anden nytte, for eksempel erstatte brændsel og give el og varme, uden at materialet genanvendes.",
+            "Restaffald giver varme", "Egnet affald, der ikke kan genanvendes, kan forbrændes med energiudnyttelse.",
+            "Energi er også en ressource, men se først, om tingen eller materialet kan bruges igen."),
+        new("Bortskaffelse", "Den sidste løsning",
+            "Når affald bortskaffes, får vi ikke materialer eller energi ud af det. Deponering er et eksempel.",
+            "Sikker placering på et deponi", "Affald, der skal deponeres, afleveres og håndteres efter de regler, der gælder for det.",
+            "Voksne og fagfolk skal sørge for, at affaldet bliver håndteret sikkert.")
+    ];
+
+    private static readonly Challenge[] Challenges =
+    [
+        new("Drikkedunken skal med", "Otto fylder den drikkedunk, han allerede har, i stedet for at købe en engangsflaske. Hvilket trin passer til handlingen?",
+            0, [2, 0, 3], "Det er forebyggelse: Otto undgår at skabe nyt emballageaffald."),
+        new("En cykel vender tilbage", "En cykel er afleveret som affald. Den bliver kontrolleret og repareret, så en anden kan cykle på den. Hvilket trin passer?",
+            1, [0, 2, 1], "Det er forberedelse til genbrug. Cyklen var blevet til affald og bliver gjort klar til at blive brugt igen."),
+        new("Flaskens materiale får nyt liv", "Sorterede glasflasker smeltes om, og glasset bruges til nye produkter. Hvilket trin passer?",
+            2, [1, 2, 4], "Det er genanvendelse. Vi bruger materialet i stedet for at genbruge den oprindelige flaske."),
+        new("Affald bliver til varme", "Affald, som ikke kan genanvendes og er egnet til forbrænding, bruges til at lave el og varme. Hvilket trin passer?",
+            3, [4, 1, 3], "Det er anden nyttiggørelse. Energien i affaldet udnyttes; materialet bliver ikke genanvendt."),
+        new("Den sidste løsning", "Affald placeres på et godkendt deponi. Vi får hverken nye materialer eller energi ud af det. Hvilket trin passer?",
+            4, [3, 4, 2], "Det er bortskaffelse. Deponering er en sidste løsning, hvor affaldet ikke nyttiggøres.")
+    ];
+}

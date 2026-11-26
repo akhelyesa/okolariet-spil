@@ -1,0 +1,233 @@
+@page "/quizzer"
+@page "/quizzes"
+@using OttoOdder.Web.ApiClients
+@inject ContentApiClient ContentApi
+
+<PageTitle>Vælg en quiz – GenbrugsByen</PageTitle>
+
+<main class="quiz-catalog">
+    <div class="catalog-shell">
+        <header class="catalog-nav">
+            <a class="nav-action" href="/">← Hjem</a>
+            <div class="flow-steps" aria-label="Vælg niveau, derefter quiz">
+                <span class="@(_selectedDifficulty is null ? "current" : "completed")"><b>1</b> Vælg niveau</span>
+                <span class="flow-divider" aria-hidden="true">→</span>
+                <span class="@(_selectedDifficulty is not null ? "current" : null)"><b>2</b> Vælg quiz</span>
+            </div>
+            @if (_selectedDifficulty is not null)
+            {
+                <button class="nav-action" type="button" disabled="@_isLoading" @onclick="ChangeDifficulty">← Skift niveau</button>
+            }
+        </header>
+
+        <section class="catalog-intro" aria-labelledby="catalog-title">
+            <p class="eyebrow">Spil med Otto</p>
+            <h1 id="catalog-title" tabindex="-1" @ref="_heading">
+                @(_selectedDifficulty is null ? "Hvilket niveau vil du prøve?" : $"Vælg en quiz · {_selectedDifficulty.Title}")
+            </h1>
+            <p>@(_selectedDifficulty is null
+                ? "Vælg det niveau, du har lyst til. Du kan altid vælge om."
+                : "Find et emne, du er nysgerrig på. Tryk på en quiz for at begynde.")</p>
+        </section>
+
+        @if (_selectedDifficulty is null)
+        {
+            <div class="welcome-layout">
+                <aside class="otto-welcome" aria-label="Otto byder velkommen">
+                    <div class="otto-bubble"><strong>Hej med dig!</strong><span>Skal vi blive klogere sammen?</span></div>
+                    <img src="/images/odder.png" alt="Otto Odder" />
+                </aside>
+
+                <section class="difficulty-options" aria-label="Vælg sværhedsgrad">
+                    @foreach (var difficulty in Difficulties)
+                    {
+                        <button class="difficulty-card @difficulty.Style" type="button"
+                                @onclick="() => SelectDifficultyAsync(difficulty)">
+                            <span class="difficulty-symbol" aria-hidden="true">
+                                @for (var i = 0; i < 3; i++)
+                                {
+                                    <span class="@(i <= difficulty.Value ? "filled" : null)">●</span>
+                                }
+                            </span>
+                            <strong>@difficulty.Title</strong>
+                            <span class="difficulty-description">@difficulty.Description</span>
+                            <span class="difficulty-action">Se quizzer <span aria-hidden="true">→</span></span>
+                        </button>
+                    }
+                </section>
+            </div>
+        }
+        else if (_isLoading)
+        {
+            <section class="status-panel" role="status">
+                <span class="loading-dot" aria-hidden="true"></span>
+                <h2>Otto finder quizzerne…</h2>
+                <p>Et lille øjeblik.</p>
+            </section>
+        }
+        else if (_error is not null)
+        {
+            <section class="status-panel" role="alert">
+                <h2>Quizzerne kunne ikke hentes</h2>
+                <p>@_error</p>
+                <button class="primary-action" type="button" @onclick="LoadQuizzesAsync">Prøv igen</button>
+            </section>
+        }
+        else
+        {
+            var quizzes = FilteredQuizzes;
+            @if (quizzes.Length == 0)
+            {
+                <section class="status-panel">
+                    <h2>Der er ingen aktive quizzer på dette niveau endnu</h2>
+                    <p>Prøv et andet niveau og se, hvad Otto har fundet frem.</p>
+                    <button class="primary-action" type="button" @onclick="ChangeDifficulty">Vælg et andet niveau</button>
+                </section>
+            }
+            else
+            {
+                <section class="quiz-overview" aria-label="Quizzer på det valgte niveau">
+                    <div class="overview-heading" aria-live="polite">
+                        <span class="level-pill @_selectedDifficulty.Style">@_selectedDifficulty.Title</span>
+                        <span>Viser @(_pageIndex * PageSize + 1)–@Math.Min((_pageIndex + 1) * PageSize, quizzes.Length) af @quizzes.Length quizzer</span>
+                    </div>
+
+                    <div class="quiz-grid">
+                        @foreach (var quiz in quizzes.Skip(_pageIndex * PageSize).Take(PageSize))
+                        {
+                            <a class="quiz-card" href="@($"/play/{quiz.Id}")" @key="quiz.Id">
+                                <span class="quiz-card-top"><span class="quiz-mark" aria-hidden="true">?</span><span class="quiz-level">@_selectedDifficulty.Title</span></span>
+                                <h2>@quiz.Title</h2>
+                                <span class="quiz-card-action">Start quiz <span aria-hidden="true">→</span></span>
+                            </a>
+                        }
+                    </div>
+
+                    @if (quizzes.Length > PageSize)
+                    {
+                        <nav class="pagination" aria-label="Flere quizzer">
+                            <button class="nav-action" type="button" disabled="@(_pageIndex == 0)" @onclick="PreviousPage">← Forrige</button>
+                            <span aria-live="polite">Side @(_pageIndex + 1) af @((quizzes.Length + PageSize - 1) / PageSize)</span>
+                            <button class="nav-action" type="button" disabled="@((_pageIndex + 1) * PageSize >= quizzes.Length)" @onclick="NextPage">Næste →</button>
+                        </nav>
+                    }
+                </section>
+            }
+        }
+    </div>
+</main>
+
+@code {
+    private const int PageSize = 6;
+    private List<QuizListItemDto> _quizzes = [];
+    private DifficultyOption? _selectedDifficulty;
+    private bool _isLoading;
+    private string? _error;
+    private int _pageIndex;
+    private bool _focusHeading;
+    private ElementReference _heading;
+
+    private QuizListItemDto[] FilteredQuizzes => _quizzes
+        .Where(quiz => quiz.IsActive && quiz.Difficulty == _selectedDifficulty?.Value)
+        .OrderBy(quiz => quiz.Title, StringComparer.CurrentCultureIgnoreCase)
+        .ThenBy(quiz => quiz.Id)
+        .ToArray();
+
+    private async Task SelectDifficultyAsync(DifficultyOption difficulty)
+    {
+        if (_isLoading)
+        {
+            return;
+        }
+
+        _selectedDifficulty = difficulty;
+        _pageIndex = 0;
+        _focusHeading = true;
+        await LoadQuizzesAsync();
+    }
+
+    private async Task LoadQuizzesAsync()
+    {
+        if (_isLoading)
+        {
+            return;
+        }
+
+        _isLoading = true;
+        _error = null;
+        _quizzes = [];
+        _pageIndex = 0;
+
+        try
+        {
+            _quizzes = await ContentApi.GetAllAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Vi kan ikke få forbindelse til quizoversigten lige nu. Prøv igen om et øjeblik.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at hente quizzerne. Prøv igen.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            _error = "Quizoversigten kunne ikke læses. Prøv igen om et øjeblik.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void ChangeDifficulty()
+    {
+        if (_isLoading)
+        {
+            return;
+        }
+
+        _selectedDifficulty = null;
+        _quizzes = [];
+        _error = null;
+        _pageIndex = 0;
+        _focusHeading = true;
+    }
+
+    private void PreviousPage()
+    {
+        if (_pageIndex > 0)
+        {
+            _pageIndex--;
+            _focusHeading = true;
+        }
+    }
+
+    private void NextPage()
+    {
+        if ((_pageIndex + 1) * PageSize < FilteredQuizzes.Length)
+        {
+            _pageIndex++;
+            _focusHeading = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusHeading)
+        {
+            _focusHeading = false;
+            await _heading.FocusAsync(preventScroll: true);
+        }
+    }
+
+    private record DifficultyOption(int Value, string Title, string Description, string Style);
+
+    // Matcher ContentServices DifficultyLevel: Easy = 0, Medium = 1, Hard = 2.
+    private static readonly DifficultyOption[] Difficulties =
+    [
+        new(0, "Let", "En god start på din opdagelse med Otto.", "easy"),
+        new(1, "Mellem", "Prøv lidt mere, og find nye fakta.", "medium"),
+        new(2, "Svær", "Klar til at tænke en ekstra gang?", "hard")
+    ];
+}

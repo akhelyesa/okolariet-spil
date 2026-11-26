@@ -121,6 +121,110 @@ html, body {
     outline-offset: 3px;
 }
 
+.quiz-entry {
+    position: absolute;
+    left: calc(476 / 1041 * 100%);
+    top: calc(191 / 597 * 100%);
+    width: calc(441 / 1041 * 100%);
+    height: calc(143 / 597 * 100%);
+    min-height: 90px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    border: 3px solid #fff0d3;
+    border-radius: 18px;
+    background: linear-gradient(140deg, #b27861, #965848);
+    color: #fffdf1;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    text-decoration: none;
+    box-shadow: 0 5px 0 #744638, 0 10px 18px #4c2c2430;
+    touch-action: manipulation;
+}
+
+.quiz-entry-icon { display: grid; place-items: center; flex: 0 0 52px; height: 58px; border-radius: 15px; background: #fff1d3; color: #965848; font-size: 42px; font-weight: 800; }
+.quiz-entry-copy { flex: 1; min-width: 0; }
+.quiz-entry-copy strong { display: block; font-size: clamp(18px, 2.8cqw, 30px); line-height: 1.15; }
+.quiz-entry-copy > span { display: block; margin-top: 9px; font-size: clamp(12px, 1.6cqw, 17px); }
+.quiz-entry-arrow { font-size: 30px; }
+.quiz-entry:hover { filter: brightness(1.07); }
+.quiz-entry:active { transform: translateY(3px); box-shadow: 0 2px 0 #744638; }
+.quiz-entry:focus-visible { outline: 3px solid #fffdf1; outline-offset: 4px; }
+
+.hierarchy-link {
+    position: absolute;
+    left: calc(476 / 1041 * 100%);
+    top: calc(365 / 597 * 100%);
+    width: calc(441 / 1041 * 100%);
+    min-height: 88px;
+    height: calc(108 / 597 * 100%);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    border: 3px solid #edf2cf;
+    border-radius: 18px;
+    background: linear-gradient(140deg, #50734c, #2d523b);
+    color: #fffdf1;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    text-decoration: none;
+    box-shadow: 0 5px 0 #203e2c, 0 10px 18px #17352438;
+    transition: transform .12s, filter .12s;
+    touch-action: manipulation;
+}
+
+.hierarchy-link-copy { flex: 1; min-width: 0; }
+.hierarchy-link-copy strong { display: block; font-size: clamp(17px, 2.5cqw, 28px); line-height: 1.15; }
+.hierarchy-link-copy > span { display: block; margin-top: 7px; font-size: clamp(12px, 1.5cqw, 16px); }
+.hierarchy-link-arrow { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 50%; background: #f0e4b9; color: #2d523b; font-size: 25px; }
+.hierarchy-link-icon { display: flex; flex: 0 0 50px; flex-direction: column; align-items: center; gap: 4px; }
+.hierarchy-link-icon > span { height: 7px; border-radius: 2px; background: #edf2cf; }
+.hierarchy-link-icon > span:nth-child(1) { width: 48px; }
+.hierarchy-link-icon > span:nth-child(2) { width: 40px; background: #c8dc9a; }
+.hierarchy-link-icon > span:nth-child(3) { width: 32px; background: #e8dca3; }
+.hierarchy-link-icon > span:nth-child(4) { width: 24px; background: #efbd7a; }
+.hierarchy-link-icon > span:nth-child(5) { width: 16px; background: #d39875; }
+.hierarchy-link:hover { filter: brightness(1.08); }
+.hierarchy-link:active { transform: translateY(3px); box-shadow: 0 2px 0 #203e2c; }
+.hierarchy-link:focus-visible { outline: 3px solid #fffdf1; outline-offset: 4px; }
+
+@media (max-width: 600px) {
+    .stage { overflow: visible; margin-bottom: 105px; }
+
+    .quiz-entry { min-height: 60px; padding: 8px 10px; gap: 8px; border-width: 2px; border-radius: 12px; }
+    .quiz-entry-icon { flex-basis: 30px; height: 36px; font-size: 26px; border-radius: 9px; }
+    .quiz-entry-copy strong { font-size: clamp(13px, 3cqw, 18px); }
+    .quiz-entry-copy > span { font-size: 11px; margin-top: 5px; }
+    .quiz-entry-arrow { font-size: 21px; }
+
+    .hierarchy-link {
+        left: 12px;
+        top: calc(100% + 12px);
+        bottom: auto;
+        width: calc(100% - 24px);
+        height: 80px;
+        min-height: 80px;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .hierarchy-link-copy strong { font-size: 20px; }
+    .hierarchy-link-copy > span { font-size: 12px; }
+
+    .admin-login {
+        right: 12px;
+        bottom: 8px;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hierarchy-link { transition: none; }
+}
+
 .status {
     color: #cfe3ee;
     font: 14px / 1.4 system-ui, sans-serif;

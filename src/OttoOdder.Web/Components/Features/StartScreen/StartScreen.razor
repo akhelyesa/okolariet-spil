@@ -1,8 +1,5 @@
 @page "/"
 @rendermode InteractiveServer
-@using OttoOdder.Web.ApiClients
-@inject ContentApiClient ContentApi
-@inject NavigationManager Navigation
 
 <PageTitle>GenbrugsByen</PageTitle>
 
@@ -14,50 +11,16 @@
         <h1 class="titel">Velkommen til<br />GenbrugsByen</h1>
         <p class="under">Tryk på et kort for at komme i gang</p>
 
-        @if (cards.Count > 0)
-        {
-            <button class="knap rod" style="--x:476;--y:191" type="button" @onclick="() => OpenCard(cards[0])">
-                @cards[0].Title
-            </button>
-        }
-        @if (cards.Count > 1)
-        {
-            <button class="knap graa" style="--x:703;--y:191" type="button" @onclick="() => OpenCard(cards[1])">
-                @cards[1].Title
-            </button>
-        }
-        @if (cards.Count > 2)
-        {
-            <button class="knap graa" style="--x:476;--y:272" type="button" @onclick="() => OpenCard(cards[2])">
-                @cards[2].Title
-            </button>
-        }
-        @if (cards.Count > 3)
-        {
-            <button class="knap rod" style="--x:703;--y:272" type="button" @onclick="() => OpenCard(cards[3])">
-                @cards[3].Title
-            </button>
-        }
+        <a class="quiz-entry" href="/quizzer">
+            <span class="quiz-entry-icon" aria-hidden="true">?</span>
+            <span class="quiz-entry-copy"><strong>Spil med Otto</strong><span>Vælg et niveau, og find din quiz</span></span>
+            <span class="quiz-entry-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="hierarchy-link" href="/affaldshierarki">
+            <span class="hierarchy-link-icon" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+            <span class="hierarchy-link-copy"><strong>Affaldshierarkiet</strong><span>Giv ting og materialer nyt liv</span></span>
+            <span class="hierarchy-link-arrow" aria-hidden="true">→</span>
+        </a>
         <a class="admin-login" href="/admin/login">Administratorlogin</a>
     </div>
 </div>
-
-@code {
-    private List<(Guid Id, string Title)> cards = [];
-
-    protected override async Task OnInitializedAsync()
-    {
-        var quizzes = await ContentApi.GetAllAsync();
-
-        cards = quizzes
-            .Where(q => q.IsActive)
-            .Take(4)
-            .Select(q => (q.Id, q.Title))
-            .ToList();
-    }
-
-    private void OpenCard((Guid Id, string Title) card)
-    {
-        Navigation.NavigateTo($"/play/{card.Id}");
-    }
-}
