@@ -1,9 +1,67 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
 
-@Body
+<div style="min-height: 100vh" @onpointerdown="OnUserActivity">
+    @Body
+</div>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    private DateTime _lastActivity = DateTime.Now;
+
+    private bool _isRunning = true;
+
+    protected override void OnInitialized()
+    {
+        StartIdleCheck();
+    }
+
+    private async void StartIdleCheck()
+    {
+        await CheckIdleAsync();
+    }
+
+    // OnUserActivity gemmer et nyt tidspunkt, hver gang nogen rører skærmen.
+    private void OnUserActivity()
+    {
+        _lastActivity = DateTime.Now;
+    }
+
+    // Denne metode venter og sender brugeren hjem, hvis der er gået 3 minutter.
+    private async Task CheckIdleAsync()
+    {
+        while (_isRunning)
+        {
+            await Task.Delay(1000); 
+
+            var idleTime = DateTime.Now - _lastActivity;
+
+            if (idleTime < TimeSpan.FromMinutes(3))
+            {
+                continue;
+            }
+
+            var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+
+            if (string.IsNullOrEmpty(path) || path.StartsWith("admin"))
+            {
+                _lastActivity = DateTime.Now; // Forsiden og admin skal blive, så uret starter forfra.
+                continue;
+            }
+
+            Navigation.NavigateTo("/"); // Sender brugeren tilbage til startskærmen.
+            _lastActivity = DateTime.Now; // Starter de 3 minutter forfra efter sideskiftet.
+        }
+    }
+
+    public void Dispose()
+    {
+        _isRunning = false;
+    }
+}
