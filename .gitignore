@@ -482,3 +482,7 @@ $RECYCLE.BIN/
 *.swp
 .vscode/launch.json
 .vscode/tasks.json
+
+# HTTPS-udviklingscertifikat (US16 / FK10)
+certs/
+*.pfx

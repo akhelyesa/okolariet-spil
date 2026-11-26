@@ -35,7 +35,10 @@ if (app.Environment.IsDevelopment() &&
     await context.Database.MigrateAsync();
 }
 
-app.UseHttpsRedirection();
+if (!app.Configuration.GetValue<bool>("DisableHttpsRedirection"))
+{
+    app.UseHttpsRedirection();
+}
 app.UseCloudEvents();
 app.UseAuthorization();
 app.MapSubscribeHandler();

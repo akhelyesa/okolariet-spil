@@ -20,11 +20,18 @@ services:
       dockerfile: src/OttoOdder.Web/Dockerfile
     ports:
       - "127.0.0.1:5082:8080"
+      - "127.0.0.1:5482:8443"
     environment:
       AuthService__BaseUrl: http://authservice:8080/
       ASPNETCORE_ENVIRONMENT: Development
       ContentService__BaseUrl: http://contentservice:8080/
       StatisticsService__BaseUrl: http://statisticsservice:8080/
+      ASPNETCORE_HTTPS_PORTS: "8443"
+      DisableHttpsRedirection: "true"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/aspnetapp.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${CERT_PASSWORD:?Angiv CERT_PASSWORD}
+    volumes:
+      - ./certs/aspnetapp.pfx:/https/aspnetapp.pfx:ro
     depends_on:
       contentservice:
         condition: service_started
@@ -59,6 +66,7 @@ services:
       dockerfile: src/OttoOdder.ContentService/Dockerfile
     ports:
       - "127.0.0.1:5081:8080"
+      - "127.0.0.1:5481:8443"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__ContentDatabase: "Server=content-db,1433;Database=OttoOdderContent;User Id=sa;Password=${CONTENT_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
@@ -66,6 +74,12 @@ services:
       Jwt__Issuer: OttoOdder.AuthService
       Jwt__Audience: OttoOdder.AdminApi
       Database__ApplyMigrations: "true"
+      ASPNETCORE_HTTPS_PORTS: "8443"
+      DisableHttpsRedirection: "true"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/aspnetapp.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${CERT_PASSWORD:?Angiv CERT_PASSWORD}
+    volumes:
+      - ./certs/aspnetapp.pfx:/https/aspnetapp.pfx:ro
     depends_on:
       content-db:
         condition: service_healthy
@@ -98,6 +112,7 @@ services:
       dockerfile: src/OttoOdder.AuthService/Dockerfile
     ports:
       - "127.0.0.1:5080:8080"
+      - "127.0.0.1:5480:8443"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__AuthDatabase: "Server=auth-db,1433;Database=OttoOdderAuth;User Id=sa;Password=${AUTH_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
@@ -107,6 +122,12 @@ services:
       SeedAdmin__Username: ${ADMIN_USERNAME:?Angiv ADMIN_USERNAME}
       SeedAdmin__Password: ${ADMIN_PASSWORD:?Angiv ADMIN_PASSWORD}
       Database__ApplyMigrations: "true"
+      ASPNETCORE_HTTPS_PORTS: "8443"
+      DisableHttpsRedirection: "true"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/aspnetapp.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${CERT_PASSWORD:?Angiv CERT_PASSWORD}
+    volumes:
+      - ./certs/aspnetapp.pfx:/https/aspnetapp.pfx:ro
     depends_on:
       auth-db:
         condition: service_healthy
@@ -140,10 +161,17 @@ services:
       dockerfile: src/OttoOdder.StatisticService/Dockerfile
     ports:
       - "127.0.0.1:5083:8080"
+      - "127.0.0.1:5483:8443"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__StatisticsDatabase: "Server=statistics-db,1433;Database=OttoOdderStatistics;User Id=sa;Password=${STATISTICS_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
       Database__ApplyMigrations: "true"
+      ASPNETCORE_HTTPS_PORTS: "8443"
+      DisableHttpsRedirection: "true"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/aspnetapp.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${CERT_PASSWORD:?Angiv CERT_PASSWORD}
+    volumes:
+      - ./certs/aspnetapp.pfx:/https/aspnetapp.pfx:ro
     depends_on:
       statistics-db:
         condition: service_healthy
