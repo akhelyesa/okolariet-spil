@@ -26,6 +26,18 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "build-statisticservice",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/OttoOdder.StatisticService/OttoOdder.StatisticService.csproj",
+        "--configuration",
+        "Debug"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "build-blazor",
       "type": "process",
       "command": "dotnet",

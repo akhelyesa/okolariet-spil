@@ -24,6 +24,17 @@
       "launchSettingsFilePath": "${workspaceFolder}/src/OttoOdder.AuthService/Properties/launchSettings.json"
     },
     {
+      "name": "StatisticService",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-statisticservice",
+      "program": "${workspaceFolder}/src/OttoOdder.StatisticService/bin/Debug/net10.0/OttoOdder.StatisticService.dll",
+      "cwd": "${workspaceFolder}/src/OttoOdder.StatisticService",
+      "console": "internalConsole",
+      "launchSettingsProfile": "https",
+      "launchSettingsFilePath": "${workspaceFolder}/src/OttoOdder.StatisticService/Properties/launchSettings.json"
+    },
+    {
       "name": "Blazor",
       "type": "coreclr",
       "request": "launch",
@@ -34,7 +45,9 @@
       "launchSettingsProfile": "https",
       "launchSettingsFilePath": "${workspaceFolder}/src/OttoOdder.Web/Properties/launchSettings.json",
       "env": {
-        "ContentService__BaseUrl": "https://localhost:7196/"
+        "ContentService__BaseUrl": "https://localhost:7196/",
+        "AuthService__BaseUrl": "https://localhost:7080/",
+        "StatisticsService__BaseUrl": "https://localhost:7289/"
       },
       "serverReadyAction": {
         "action": "openExternally",
@@ -52,6 +65,11 @@
     {
       "name": "ContentService + AuthService + Blazor",
       "configurations": ["ContentService", "AuthService", "Blazor"],
+      "stopAll": true
+    },
+    {
+      "name": "Alle services + Blazor",
+      "configurations": ["ContentService", "AuthService", "StatisticService", "Blazor"],
       "stopAll": true
     }
   ]

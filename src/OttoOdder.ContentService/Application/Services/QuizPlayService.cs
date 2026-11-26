@@ -103,6 +103,8 @@ public class QuizPlayService
         }
         catch (Exception ex)
         {
+            Console.WriteLine($"Fejl ved publicering af QuizCompletedEvent: {ex.Message}");
+            Console.WriteLine($"Fejl detaljer: {ex}");
             // Statistik er nede, men gæsten skal stadig se sin score
         }
         return score;

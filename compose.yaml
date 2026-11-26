@@ -150,8 +150,17 @@ services:
 
   redis:
       image: redis:7-alpine
+      restart: unless-stopped
+      command: ["redis-server", "--appendonly", "yes"]
       ports:
       - "127.0.0.1:6379:6379"
+      volumes:
+      - redis-data:/data
+      healthcheck:
+        test: ["CMD", "redis-cli", "ping"]
+        interval: 5s
+        timeout: 3s
+        retries: 10
 
   contentservice-dapr:
     image: daprio/daprd:1.16.0
@@ -168,8 +177,10 @@ services:
     volumes:
       - ./dapr/components:/components:ro
     depends_on:
-      - contentservice
-      - redis
+      contentservice:
+        condition: service_started
+      redis:
+        condition: service_healthy
     network_mode: "service:contentservice"
 
   statisticsservice-dapr:
@@ -187,8 +198,10 @@ services:
     volumes:
       - ./dapr/components:/components:ro
     depends_on:
-      - statisticsservice
-      - redis
+      statisticsservice:
+        condition: service_started
+      redis:
+        condition: service_healthy
     network_mode: "service:statisticsservice"
 
 volumes:
@@ -196,3 +209,4 @@ volumes:
   content-data:
   statistics-data:
   blazor-data:
+  redis-data:
