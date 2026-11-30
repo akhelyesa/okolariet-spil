@@ -13,7 +13,11 @@
 
 <h1>@(Id.HasValue ? "Rediger quiz" : "Opret quiz")</h1>
 
-<a href="/admin/quizzes">Tilbage til oversigten</a>
+<nav class="quiz-editor-nav" aria-label="Administration">
+    <a class="admin__btn admin__btn--secondary" href="/admin/quizzes">Tilbage til oversigten</a>
+    <a class="admin__btn admin__btn--secondary" href="/">Tilbage til startskærmen</a>
+    <button class="admin__btn" type="button" disabled="@_isSaving" @onclick="LogOut">Log af</button>
+</nav>
 
 @if (_error is not null)
 {
@@ -54,8 +58,9 @@ else if (_quiz is not null)
             <div>
                 <label>
                     <InputCheckbox @bind-Value="_quiz.IsActive" />
-                    Aktiv
+                    Aktiv – vis quizzen i Spil med Otto
                 </label>
+                <p>Kun aktive quizzer vises for gæster under den valgte sværhedsgrad.</p>
             </div>
 
             @foreach (var question in _quiz.Questions)
@@ -187,6 +192,12 @@ else if (_quiz is not null)
                 new AnswerFormModel()
             ]
         });
+    }
+
+    private void LogOut()
+    {
+        Session.LogOut();
+        Navigation.NavigateTo("/");
     }
 
     private async Task SaveAsync()

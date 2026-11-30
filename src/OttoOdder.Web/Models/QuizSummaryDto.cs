@@ -7,4 +7,6 @@ public class QuizSummaryDto
     public string Title {get; set; } = "";
 
     public int Difficulty {get; set; }
+
+    public bool IsActive { get; set; }
 }

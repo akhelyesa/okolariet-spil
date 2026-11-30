@@ -131,4 +131,14 @@
         [Required(ErrorMessage = "Indtast din adgangskode.")]
         public string Password { get; set; } = string.Empty;
     }
+
+    protected override void OnInitialized()
+    {
+    if (Session.IsLoggedIn)
+    {
+        Navigation.NavigateTo("/admin/quizzes");
+    }
+    }
+
+
 }
