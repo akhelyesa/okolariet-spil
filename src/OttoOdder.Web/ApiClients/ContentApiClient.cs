@@ -107,6 +107,13 @@ public async Task UpdateQuizAsync(Guid id, QuizFormModel quiz)
     await CheckResponseAsync(response);
     }
 
+    public async Task DeleteQuizAsync(Guid id)
+    {
+        SetAdminToken();
+        using var response = await _http.DeleteAsync($"api/admin/quizzes/{id}");
+        await CheckResponseAsync(response);
+    }
+
 private static async Task CheckResponseAsync(
     HttpResponseMessage response)
 {

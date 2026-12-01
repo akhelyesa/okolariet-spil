@@ -30,6 +30,11 @@
                    placeholder="Skriv en titel" />
         </div>
 
+        @if (_notice is not null)
+        {
+            <p class="admin__message" role="status">@_notice</p>
+        }
+
         @if (_isLoading)
         {
             <p class="admin__message">Henter quizzer...</p>
@@ -71,9 +76,39 @@
                                 </td>
                                 <td>@(quiz.IsActive ? "Synlig" : "Skjult – ikke aktiv")</td>
                                 <td>
-                                    <a href="@($"/admin/quizzes/{quiz.Id}/edit")">Rediger</a>
+                                    <div class="quiz-row-actions">
+                                        <a href="@($"/admin/quizzes/{quiz.Id}/edit")">Rediger</a>
+                                        <button class="admin__btn quiz-delete-button" type="button"
+                                                disabled="@_isDeleting" @onclick="() => RequestDelete(quiz)">
+                                            Slet
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
+                            @if (_quizToDelete?.Id == quiz.Id)
+                            {
+                                <tr>
+                                    <td colspan="4">
+                                        <section class="quiz-delete-confirmation" aria-label="Bekræft sletning">
+                                            <p>Vil du slette quizzen <strong>@quiz.Title</strong> og dens spørgsmål?</p>
+                                            @if (_deleteError is not null)
+                                            {
+                                                <p class="admin__alert" role="alert">@_deleteError</p>
+                                            }
+                                            <div class="quiz-row-actions">
+                                                <button class="admin__btn quiz-delete-button" type="button"
+                                                        disabled="@_isDeleting" @onclick="DeleteQuizAsync">
+                                                    @(_isDeleting ? "Sletter..." : "Ja, slet quiz")
+                                                </button>
+                                                <button class="admin__btn admin__btn--secondary" type="button"
+                                                        disabled="@_isDeleting" @onclick="CancelDelete">
+                                                    Annuller
+                                                </button>
+                                            </div>
+                                        </section>
+                                    </td>
+                                </tr>
+                            }
                         }
                     </tbody>
                 </table>
@@ -87,6 +122,10 @@
     private string _searchText = "";
     private string? _error;
     private bool _isLoading = true;
+    private QuizSummaryDto? _quizToDelete;
+    private bool _isDeleting;
+    private string? _deleteError;
+    private string? _notice;
 
 
     private IEnumerable<QuizSummaryDto> FilteredQuizzes =>
@@ -125,6 +164,79 @@
         finally
         {
             _isLoading = false;
+        }
+    }
+
+    private void RequestDelete(QuizSummaryDto quiz)
+    {
+        if (_isDeleting)
+        {
+            return;
+        }
+
+        _quizToDelete = quiz;
+        _deleteError = null;
+        _notice = null;
+    }
+
+    private void CancelDelete()
+    {
+        if (_isDeleting)
+        {
+            return;
+        }
+
+        _quizToDelete = null;
+        _deleteError = null;
+    }
+
+    private async Task DeleteQuizAsync()
+    {
+        if (_quizToDelete is not { } quiz || _isDeleting)
+        {
+            return;
+        }
+
+        _isDeleting = true;
+        _deleteError = null;
+
+        try
+        {
+            await ContentApi.DeleteQuizAsync(quiz.Id);
+            _quizzes.RemoveAll(item => item.Id == quiz.Id);
+            _quizToDelete = null;
+            _notice = $"Quizzen \"{quiz.Title}\" er slettet.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            _quizzes.RemoveAll(item => item.Id == quiz.Id);
+            _quizToDelete = null;
+            _notice = "Quizzen findes ikke længere. Den er fjernet fra oversigten.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+            _deleteError = $"{ex.Message} Du kan i stedet gøre quizzen inaktiv under Rediger.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            Session.LogOut();
+            Navigation.NavigateTo("/admin/login");
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+        {
+            _deleteError = "Du har ikke adgang til at slette quizzer.";
+        }
+        catch (HttpRequestException)
+        {
+            _deleteError = "Quizzen kunne ikke slettes. Prøv igen.";
+        }
+        catch (TaskCanceledException)
+        {
+            _deleteError = "Sletningen tog for lang tid. Genindlæs oversigten for at kontrollere, om quizzen blev slettet.";
+        }
+        finally
+        {
+            _isDeleting = false;
         }
     }
 
