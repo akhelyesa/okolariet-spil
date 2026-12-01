@@ -2,6 +2,81 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "stop-docker-apps-for-local-debug",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "-p", "okolariet-spil", "stop", "watchtower", "blazor", "authservice", "contentservice", "statisticsservice", "contentservice-dapr", "statisticsservice-dapr"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "start-local-redis",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "-p", "okolariet-spil", "up", "-d", "--wait", "--wait-timeout", "60", "redis"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": "stop-docker-apps-for-local-debug",
+      "problemMatcher": []
+    },
+    {
+      "label": "start-contentservice-dapr",
+      "type": "process",
+      "command": "dapr",
+      "args": ["run", "--app-id", "contentservice", "--app-port", "5249", "--app-protocol", "http", "--dapr-http-port", "3500", "--dapr-grpc-port", "50001", "--metrics-port", "9090", "--scheduler-host-address=", "--placement-host-address=", "--resources-path", "${workspaceFolder}/dapr/components-local"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": "start-local-redis",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dapr-contentservice",
+        "pattern": { "regexp": "^(.+\\.ya?ml):(\\d+):\\s*(.*)$", "file": 1, "line": 2, "message": 3 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting Dapr with id contentservice",
+          "endsPattern": "API gRPC server is running on port 50001"
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "start-statisticsservice-dapr",
+      "type": "process",
+      "command": "dapr",
+      "args": ["run", "--app-id", "statisticsservice", "--app-port", "5011", "--app-protocol", "http", "--dapr-http-port", "3501", "--dapr-grpc-port", "50011", "--dapr-internal-grpc-port", "50012", "--metrics-port", "9091", "--scheduler-host-address=", "--placement-host-address=", "--resources-path", "${workspaceFolder}/dapr/components-local"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": "start-local-redis",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dapr-statisticsservice",
+        "pattern": { "regexp": "^(.+\\.ya?ml):(\\d+):\\s*(.*)$", "file": 1, "line": 2, "message": 3 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting Dapr with id statisticsservice",
+          "endsPattern": "API gRPC server is running on port 50011"
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "start-local-infrastructure",
+      "dependsOn": ["start-contentservice-dapr", "start-statisticsservice-dapr"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "stop-contentservice-dapr",
+      "type": "process",
+      "command": "dapr",
+      "args": ["stop", "--app-id", "contentservice"],
+      "problemMatcher": []
+    },
+    {
+      "label": "stop-statisticsservice-dapr",
+      "type": "process",
+      "command": "dapr",
+      "args": ["stop", "--app-id", "statisticsservice"],
+      "problemMatcher": []
+    },
+    {
       "label": "build-contentservice",
       "type": "process",
       "command": "dotnet",

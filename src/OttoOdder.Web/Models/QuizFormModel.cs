@@ -3,7 +3,7 @@ namespace OttoOdder.Web.Models;
 public class QuizFormModel
 {
     public string Title { get; set; } = "";
-    public bool IsActive { get; set; }
+    public bool IsActive { get; set; } = true;
     public int Difficulty { get; set; }
     public List<QuestionFormModel> Questions { get; set; } = [];
 }

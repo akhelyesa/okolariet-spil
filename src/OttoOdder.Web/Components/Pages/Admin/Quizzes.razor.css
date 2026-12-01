@@ -1,0 +1,20 @@
+.quiz-admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.quiz-admin-nav .admin__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+.quiz-admin-nav .admin__btn:focus-visible {
+    outline: 3px solid #1b2a33;
+    outline-offset: 3px;
+}

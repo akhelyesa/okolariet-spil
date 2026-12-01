@@ -209,6 +209,12 @@
         });
     }
 
+    private void LogOut()
+    {
+        Session.LogOut();
+        Navigation.NavigateTo("/");
+    }
+
     private async Task SaveAsync()
     {
         if (_quiz is null || _isSaving)

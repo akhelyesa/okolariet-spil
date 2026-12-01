@@ -14,7 +14,11 @@
     <div class="admin__wrap">
         <header class="admin__header">
             <h1 class="admin__title">Administrer quizzer</h1>
-            <a class="admin__btn" href="/admin/quizzes/new">Opret quiz</a>
+            <nav class="quiz-admin-nav" aria-label="Administration">
+                <a class="admin__btn" href="/admin/quizzes/new">Opret quiz</a>
+                <a class="admin__btn admin__btn--secondary" href="/">Tilbage til startskærmen</a>
+                <button class="admin__btn" type="button" @onclick="LogOut">Log af</button>
+            </nav>
         </header>
 
         <div class="admin__search">
@@ -53,6 +57,7 @@
                         <tr>
                             <th scope="col">Titel</th>
                             <th scope="col">Sværhedsgrad</th>
+                            <th scope="col">Synlighed for gæster</th>
                             <th scope="col">Handling</th>
                         </tr>
                     </thead>
@@ -64,6 +69,7 @@
                                 <td>
                                     <span class="admin__badge">@GetDifficultyText(quiz.Difficulty)</span>
                                 </td>
+                                <td>@(quiz.IsActive ? "Synlig" : "Skjult – ikke aktiv")</td>
                                 <td>
                                     <a href="@($"/admin/quizzes/{quiz.Id}/edit")">Rediger</a>
                                 </td>
@@ -120,6 +126,12 @@
         {
             _isLoading = false;
         }
+    }
+
+    private void LogOut()
+    {
+        Session.LogOut();
+        Navigation.NavigateTo("/");
     }
 
     private static string GetDifficultyText(int difficulty)

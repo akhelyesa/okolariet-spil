@@ -67,10 +67,7 @@ public class QuizzesController : ControllerBase
         var question = new Question(
             quiz.Id,
             questionDto.Text,
-            questionDto.FactText)
-        {
-            Id = questionDto.Id ?? Guid.Empty
-        };
+            questionDto.FactText);
 
         foreach (var answerDto in questionDto.Answers)
         {
