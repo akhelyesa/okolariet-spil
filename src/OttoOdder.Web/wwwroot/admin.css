@@ -126,3 +126,55 @@
     background: #e8eef1;
     color: #33444d;
 }
+
+.admin-form {
+    max-width: 640px;
+}
+
+    .admin-form fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin: 0;
+        padding: 20px;
+        border: 1px solid #d5dee3;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .admin-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .admin-form input,
+    .admin-form textarea,
+    .admin-form select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #c5d0d5;
+        border-radius: 6px;
+        background: #fff;
+        color: #1b2a33;
+        font: inherit;
+        font-weight: 400;
+    }
+
+    .admin-form textarea {
+        min-height: 140px;
+        resize: vertical;
+    }
+
+.admin-form__hint {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #5c6b73;
+}
+
+.admin-form button {
+    align-self: flex-start;
+}

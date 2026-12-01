@@ -1,0 +1,173 @@
+﻿@page "/admin/infopages/new"
+@page "/admin/infopages/{Id:guid}/edit"
+
+@using OttoOdder.Web.ApiClients
+@using OttoOdder.Web.Models
+@using OttoOdder.Web.Services
+@inject AdminSession Session
+@inject ContentApiClient ContentApi
+@inject NavigationManager Navigation
+
+<PageTitle>@(Id.HasValue ? "Rediger infoside" : "Opret infoside")</PageTitle>
+
+<div class="admin">
+    <div class="admin__wrap">
+        <header class="admin__header">
+            <h1 class="admin__title">@(Id.HasValue ? "Rediger infoside" : "Opret infoside")</h1>
+            <a class="admin__btn admin__btn--secondary" href="/admin/infopages">Tilbage til oversigten</a>
+        </header>
+
+        @if (_error is not null)
+        {
+            <p class="admin__alert" role="alert">@_error</p>
+        }
+
+        @if (_isLoading)
+        {
+            <p class="admin__message">Henter infoside...</p>
+        }
+        else if (_page is not null)
+        {
+            <EditForm Model="_page" OnSubmit="SaveAsync" FormName="InfoPageEditor" class="admin-form">
+                <fieldset disabled="@_isSaving">
+                    <label>
+                        Titel
+                        <InputText @bind-Value="_page.Title" />
+                    </label>
+
+                    <label>
+                        Tekst
+                        <InputTextArea @bind-Value="_page.Text" />
+                    </label>
+
+                    <label>
+                        Billedlink
+                        <InputText @bind-Value="_page.ImageUrl" />
+                        <span class="admin-form__hint">http- eller https-link. Kan stå tomt.</span>
+                    </label>
+
+                    <label>
+                        Knaptekst
+                        <InputText @bind-Value="_page.ButtonText" />
+                        <span class="admin-form__hint">Teksten på quiz-knappen. Tom betyder ingen knap.</span>
+                    </label>
+
+                    <label>
+                        Quiz
+                        <InputSelect @bind-Value="_selectedQuizId">
+                            <option value="">Ingen quiz</option>
+                            @foreach (var quiz in _quizzes)
+                            {
+                                <option value="@quiz.Id">@quiz.Title</option>
+                            }
+                        </InputSelect>
+                    </label>
+
+                    <button class="admin__btn" type="submit">
+                        @(_isSaving ? "Gemmer..." : "Gem infoside")
+                    </button>
+                </fieldset>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    private InfoPageFormModel? _page;
+    private List<QuizSummaryDto> _quizzes = [];
+    private string _selectedQuizId = "";
+    private string? _error;
+    private bool _isLoading = true;
+    private bool _isSaving;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Session.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/admin/login");
+            return;
+        }
+
+        _isLoading = true;
+        _error = null;
+        _page = null;
+
+        try
+        {
+            _quizzes = await ContentApi.GetAllQuizzesAsync();
+
+            if (Id is Guid pageId)
+            {
+                _page = await ContentApi.GetInfoPageAsync(pageId);
+
+                if (_page is null)
+                {
+                    _error = "Infosiden findes ikke.";
+                }
+            }
+            else
+            {
+                _page = new InfoPageFormModel();
+            }
+
+            _selectedQuizId = _page?.QuizId?.ToString() ?? "";
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Infosiden kunne ikke hentes.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at hente infosiden.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_page is null || _isSaving)
+        {
+            return;
+        }
+
+        _isSaving = true;
+        _error = null;
+        _page.QuizId = Guid.TryParse(_selectedQuizId, out var quizId) ? quizId : null;
+
+        try
+        {
+            if (Id is Guid pageId)
+            {
+                await ContentApi.UpdateInfoPageAsync(pageId, _page);
+            }
+            else
+            {
+                await ContentApi.CreateInfoPageAsync(_page);
+            }
+
+            Navigation.NavigateTo("/admin/infopages");
+        }
+        catch (ArgumentException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Infosiden kunne ikke gemmes. Prøv igen.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at gemme infosiden.";
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+}

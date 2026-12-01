@@ -1,0 +1,93 @@
+﻿.quiz-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.quiz-form__card {
+    margin: 0;
+    padding: 20px;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+    .quiz-form__card legend {
+        padding: 0 0 8px;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+.quiz-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.quiz-form ::deep input,
+.quiz-form ::deep select,
+.quiz-form ::deep textarea {
+    width: 100%;
+    border: 1px solid #c5d0d5;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font: inherit;
+    color: #1b2a33;
+    background: #fff;
+}
+
+.quiz-form ::deep textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.quiz-form__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+    .quiz-form__check ::deep input {
+        width: auto;
+        margin: 0;
+    }
+
+.quiz-form__answers {
+    margin-top: 16px;
+}
+
+    .quiz-form__answers ::deep input {
+        padding: 8px 10px;
+    }
+
+.quiz-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.quiz-form button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.admin__table button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #a8665a;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .admin__table button:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+.admin__table ::deep input {
+    padding: 8px 10px;
+}
