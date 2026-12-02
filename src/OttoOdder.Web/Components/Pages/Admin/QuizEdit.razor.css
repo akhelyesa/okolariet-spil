@@ -1,26 +1,93 @@
-.quiz-editor-nav {
+﻿.quiz-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.quiz-form__card {
+    margin: 0;
+    padding: 20px;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+    .quiz-form__card legend {
+        padding: 0 0 8px;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+.quiz-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.quiz-form ::deep input,
+.quiz-form ::deep select,
+.quiz-form ::deep textarea {
+    width: 100%;
+    border: 1px solid #c5d0d5;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font: inherit;
+    color: #1b2a33;
+    background: #fff;
+}
+
+.quiz-form ::deep textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.quiz-form__check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+    .quiz-form__check ::deep input {
+        width: auto;
+        margin: 0;
+    }
+
+.quiz-form__answers {
+    margin-top: 16px;
+}
+
+    .quiz-form__answers ::deep input {
+        padding: 8px 10px;
+    }
+
+.quiz-form__actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-top: 16px;
 }
 
-.quiz-editor-nav .admin__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    font-family: inherit;
-    touch-action: manipulation;
+.quiz-form button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+.admin__table button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #a8665a;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.quiz-editor-nav .admin__btn:focus-visible {
-    outline: 3px solid #1b2a33;
-    outline-offset: 3px;
-}
+    .admin__table button:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
 
-.quiz-editor-nav .admin__btn:disabled {
-    opacity: .6;
-    cursor: wait;
+.admin__table ::deep input {
+    padding: 8px 10px;
 }

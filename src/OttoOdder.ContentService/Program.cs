@@ -23,7 +23,9 @@ builder.Services.AddDbContext<ContentDbContext>(options =>
 builder.Services.AddScoped<IQuizRepository, QuizRepository>();
 builder.Services.AddScoped<QuizService>();
 builder.Services.AddSingleton<IQuizSessionRepository, QuizSessionRepository>();
+builder.Services.AddScoped<IInfoPageRepository, InfoPageRepository>();
 builder.Services.AddScoped<QuizPlayService>();
+builder.Services.AddScoped<InfoPageService>();
 builder.Services.AddDaprClient();
 builder.Services.AddScoped<IQuizEventPublisher, DaprQuizEventPublisher>();
 

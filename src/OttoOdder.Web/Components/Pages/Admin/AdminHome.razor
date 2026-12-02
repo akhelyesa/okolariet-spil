@@ -1,0 +1,28 @@
+﻿@page "/admin"
+
+@using OttoOdder.Web.Services
+@inject AdminSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>Vælg område</PageTitle>
+
+<div class="admin">
+    <div class="admin__wrap">
+        <header class="admin__header">
+            <h1 class="admin__title">Hvad vil du administrere?</h1>
+        </header>
+
+        <a class="admin__btn" href="/admin/quizzes">Quizzer</a>
+        <a class="admin__btn" href="/admin/infopages">Infosider</a>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        if (!Session.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/admin/login");
+        }
+    }
+}

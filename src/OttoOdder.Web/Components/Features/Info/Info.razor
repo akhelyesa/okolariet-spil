@@ -1,0 +1,160 @@
+﻿@page "/info"
+
+@using OttoOdder.Web.ApiClients
+@using OttoOdder.Web.Models
+@inject ContentApiClient ContentApi
+
+<PageTitle>Info – GenbrugsByen</PageTitle>
+
+<main class="info-page">
+    <div class="info-shell">
+
+        <header class="info-nav">
+            <a class="info-home" href="/">← Hjem</a>
+            <span class="info-brand">GenbrugsByen</span>
+        </header>
+
+        @if (_selected is null)
+        {
+            <section class="info-hero">
+                <h1>Hvad vil du lære om?</h1>
+                <p class="info-lead">Vælg et emne. Bagefter kan du læse mere og tage quizzen.</p>
+            </section>
+        }
+
+        @if (_isLoading)
+        {
+            <section class="info-status" role="status">
+                <span class="info-spinner" aria-hidden="true"></span>
+                <h2>Otto henter siden…</h2>
+                <p>Et lille øjeblik.</p>
+            </section>
+        }
+        else if (_error is not null)
+        {
+            <section class="info-status" role="alert">
+                <h2>Siden kunne ikke hentes</h2>
+                <p>@_error</p>
+                <button class="info-button" type="button" @onclick="LoadAsync">Prøv igen</button>
+            </section>
+        }
+        else if (_pages.Count == 0)
+        {
+            <section class="info-status">
+                <h2>Der er ingen infosider endnu</h2>
+                <p>Kig forbi igen senere.</p>
+            </section>
+        }
+        else if (_selected is null)
+        {
+            <div class="info-choices" aria-label="Vælg en infoside">
+                @for (var index = 0; index < _pages.Count; index++)
+                {
+                    var item = _pages[index];
+                    <button class="info-choice @CardClass(index)" type="button" @key="item.Id"
+                            @onclick="() => Open(item)">
+                        <h2>@item.Title</h2>
+                        <p>@Teaser(item.Text)</p>
+                    </button>
+                }
+            </div>
+        }
+        else
+        {
+            var hasImage = !string.IsNullOrWhiteSpace(_selected.ImageUrl);
+            var hasQuiz = !string.IsNullOrWhiteSpace(_selected.ButtonText) && _selected.QuizId is not null;
+
+            <article class="info-card @(hasImage ? "has-image" : "")">
+                <div class="info-card-body">
+                    <button class="info-back" type="button" @onclick="Close">← Alle emner</button>
+                    <h2 class="info-title">@_selected.Title</h2>
+
+                    @if (!string.IsNullOrWhiteSpace(_selected.Text))
+                    {
+                        <p class="info-text">@_selected.Text</p>
+                    }
+
+                    @if (hasQuiz)
+                    {
+                        <a class="info-button" href="@($"/play/{_selected.QuizId}")">@_selected.ButtonText →</a>
+                    }
+                </div>
+
+                @if (hasImage)
+                {
+                    <img class="info-image" src="@_selected.ImageUrl" alt="" />
+                }
+            </article>
+        }
+    </div>
+</main>
+
+@code {
+    private List<InfoPageFormModel> _pages = [];
+    private InfoPageFormModel? _selected;
+    private bool _isLoading = true;
+    private string? _error;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private void Open(InfoPageFormModel page) => _selected = page;
+
+    private void Close() => _selected = null;
+
+    private static string CardClass(int index)
+    {
+        var wide = index % 4 is 0 or 3 ? "info-choice-wide" : "";
+        var tone = (index % 4) switch
+        {
+            0 => "info-choice-cream",
+            1 => "info-choice-yellow",
+            2 => "info-choice-green",
+            _ => "info-choice-sand"
+        };
+        return $"{wide} {tone}";
+    }
+
+    private static string Teaser(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return "";
+        }
+
+        var clean = text.Replace("\r", " ").Replace("\n", " ").Trim();
+        const int max = 110;
+        return clean.Length <= max ? clean : clean[..max].TrimEnd() + "…";
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_isLoading && _pages.Count > 0)
+        {
+            return;
+        }
+
+        _isLoading = true;
+        _error = null;
+
+        try
+        {
+            _pages = await ContentApi.GetPublicInfoPagesAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Vi kan ikke få forbindelse til infosiden lige nu. Prøv igen om et øjeblik.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at hente siden. Prøv igen.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            _error = "Infosiden kunne ikke læses. Prøv igen om et øjeblik.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

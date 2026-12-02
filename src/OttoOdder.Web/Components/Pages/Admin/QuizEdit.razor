@@ -1,131 +1,146 @@
 @page "/admin/quizzes/new"
 @page "/admin/quizzes/{Id:guid}/edit"
-
 @using OttoOdder.Web.ApiClients
 @using OttoOdder.Web.Models
 @using OttoOdder.Web.Services
 @inject AdminSession Session
-
 @inject ContentApiClient ContentApi
 @inject NavigationManager Navigation
 
 <PageTitle>@(Id.HasValue ? "Rediger quiz" : "Opret quiz")</PageTitle>
 
-<h1>@(Id.HasValue ? "Rediger quiz" : "Opret quiz")</h1>
+<div class="admin">
+    <div class="admin__wrap">
+        <header class="admin__header">
+            <h1 class="admin__title">@(Id.HasValue ? "Rediger quiz" : "Opret quiz")</h1>
+            <a class="admin__btn admin__btn--secondary" href="/admin/quizzes">Tilbage til oversigten</a>
+        </header>
 
-<nav class="quiz-editor-nav" aria-label="Administration">
-    <a class="admin__btn admin__btn--secondary" href="/admin/quizzes">Tilbage til oversigten</a>
-    <a class="admin__btn admin__btn--secondary" href="/">Tilbage til startskærmen</a>
-    <button class="admin__btn" type="button" disabled="@_isSaving" @onclick="LogOut">Log af</button>
-</nav>
+        @if (_error is not null)
+        {
+            <p class="admin__alert" role="alert">@_error</p>
+        }
 
-@if (_error is not null)
-{
-    <p role="alert">@_error</p>
-}
+        @if (_isLoading)
+        {
+            <p class="admin__message">Henter quiz...</p>
+        }
+        else if (_quiz is not null)
+        {
+            <EditForm Model="_quiz"
+                      OnSubmit="SaveAsync"
+                      FormName="QuizEditor"
+                      class="quiz-form">
 
-@if (_isLoading)
-{
-    <p>Henter quiz...</p>
-}
-else if (_quiz is not null)
-{
-    <EditForm Model="_quiz"
-              OnSubmit="SaveAsync"
-              FormName="QuizEditor">
+                <fieldset class="quiz-form__card" disabled="@_isSaving">
+                    <legend>Quizoplysninger</legend>
 
-        <fieldset disabled="@_isSaving">
-            <legend>Quizoplysninger</legend>
-
-            <div>
-                <label>
-                    Titel
-                    <InputText @bind-Value="_quiz.Title" />
-                </label>
-            </div>
-
-            <div>
-                <label>
-                    Sværhedsgrad
-                    <InputSelect @bind-Value="_quiz.Difficulty">
-                        <option value="0">Let</option>
-                        <option value="1">Mellem</option>
-                        <option value="2">Svær</option>
-                    </InputSelect>
-                </label>
-            </div>
-
-            <div>
-                <label>
-                    <InputCheckbox @bind-Value="_quiz.IsActive" />
-                    Aktiv – vis quizzen i Spil med Otto
-                </label>
-                <p>Kun aktive quizzer vises for gæster under den valgte sværhedsgrad.</p>
-            </div>
-
-            @foreach (var question in _quiz.Questions)
-            {
-                <fieldset @key="question">
-                    <legend>Spørgsmål</legend>
-
-                    <div>
+                    <div class="quiz-form__field">
                         <label>
-                            Spørgsmålstekst
-                            <InputText @bind-Value="question.Text" />
+                            Titel
+                            <InputText @bind-Value="_quiz.Title" />
                         </label>
                     </div>
 
-                    <div>
+                    <div class="quiz-form__field">
                         <label>
-                            Faktatekst
-                            <InputTextArea @bind-Value="question.FactText" />
+                            Sværhedsgrad
+                            <InputSelect @bind-Value="_quiz.Difficulty">
+                                <option value="0">Let</option>
+                                <option value="1">Mellem</option>
+                                <option value="2">Svær</option>
+                            </InputSelect>
                         </label>
                     </div>
 
-                    @foreach (var answer in question.Answers)
-                    {
-                        <div @key="answer">
-                            <label>
-                                Svartekst
-                                <InputText @bind-Value="answer.Text" />
-                            </label>
+                    <label class="quiz-form__check">
+                        <InputCheckbox @bind-Value="_quiz.IsActive" />
+                        Aktiv
+                    </label>
+                </fieldset>
 
-                            <label>
-                                <InputCheckbox @bind-Value="answer.IsCorrect" />
-                                Korrekt svar
-                            </label>
+                @foreach (var question in _quiz.Questions)
+                {
+                    <fieldset class="quiz-form__card" @key="question">
+                        <legend>Spørgsmål</legend>
 
-                            <button type="button"
-                            disabled="@(question.Answers.Count <= 2)"
-                            @onclick="() => question.Answers.Remove(answer)">
-                        Fjern svar  
+                        <div class="quiz-form__field">
+                            <label>
+                                Spørgsmålstekst
+                                <InputText @bind-Value="question.Text" />
+                            </label>
+                        </div>
+
+                        <div class="quiz-form__field">
+                            <label>
+                                Faktatekst
+                                <InputTextArea @bind-Value="question.FactText" />
+                            </label>
+                        </div>
+
+                        <div class="admin__table-wrap">
+                            <table class="admin__table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Svartekst</th>
+                                        <th scope="col">Korrekt</th>
+                                        <th scope="col">Handling</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var answer in question.Answers)
+                                    {
+                                        <tr @key="answer">
+                                            <td>
+                                                <InputText @bind-Value="answer.Text" />
+                                            </td>
+                                            <td>
+                                                <label class="quiz-form__check">
+                                                    <InputCheckbox @bind-Value="answer.IsCorrect" />
+                                                    Korrekt
+                                                </label>
+                                            </td>
+                                            <td>
+                                                <button type="button"
+                                                        disabled="@(question.Answers.Count <= 2)"
+                                                        @onclick="() => question.Answers.Remove(answer)">
+                                                    Fjern
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="quiz-form__actions">
+                            <button class="admin__btn admin__btn--secondary" type="button"
+                                    disabled="@(question.Answers.Count >= 4)"
+                                    @onclick="() => question.Answers.Add(new AnswerFormModel())">
+                                Tilføj svar
+                            </button>
+
+                            <button class="admin__btn admin__btn--secondary" type="button"
+                                    @onclick="() => _quiz.Questions.Remove(question)">
+                                Fjern spørgsmål
                             </button>
                         </div>
-                    }
+                    </fieldset>
+                }
 
-                    <button type="button"
-                        disabled="@(question.Answers.Count >= 4)"
-                        @onclick="() => question.Answers.Add(new AnswerFormModel())">
-                    Tilføj svar
+                <div class="quiz-form__actions">
+                    <button class="admin__btn admin__btn--secondary" type="button" @onclick="AddQuestion">
+                        Tilføj spørgsmål
                     </button>
 
-                    <button type="button"
-                        @onclick="() => _quiz.Questions.Remove(question)">
-                        Fjern spørgsmål
+                    <button class="admin__btn" type="submit">
+                        @(_isSaving ? "Gemmer..." : "Gem quiz")
                     </button>
-                </fieldset>
-            }
-
-          <button type="button" @onclick="AddQuestion">
-            Tilføj spørgsmål
-            </button>
-
-            <button type="submit">
-                @(_isSaving ? "Gemmer..." : "Gem quiz")
-            </button>
-        </fieldset>
-    </EditForm>
-}
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
 
 @code {
     [Parameter]
