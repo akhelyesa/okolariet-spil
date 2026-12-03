@@ -1,20 +1,77 @@
-.quiz-admin-nav {
+.quiz-header-actions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
     gap: 12px;
 }
 
-.quiz-admin-nav .admin__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    font-family: inherit;
-    touch-action: manipulation;
+.quiz-utilities {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 18px;
 }
 
-.quiz-admin-nav .admin__btn:focus-visible {
+.quiz-utilities a,
+.quiz-utilities button {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: #1b2a33;
+    font: inherit;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.quiz-utilities a:hover,
+.quiz-utilities button:hover {
+    color: #a8665a;
+}
+
+.quiz-utilities a:focus-visible,
+.quiz-utilities button:focus-visible {
+    outline: 3px solid #1b2a33;
+    outline-offset: 3px;
+}
+
+.quiz-edit-link {
+    color: #a8665a;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.quiz-edit-link:hover {
+    text-decoration: underline;
+}
+
+.quiz-edit-link:focus-visible {
+    outline: 3px solid #1b2a33;
+    outline-offset: 3px;
+}
+
+.quiz-delete-link {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: #a33;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.quiz-delete-link:hover {
+    text-decoration: underline;
+}
+
+.quiz-delete-link:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.quiz-delete-link:focus-visible {
     outline: 3px solid #1b2a33;
     outline-offset: 3px;
 }
@@ -23,11 +80,16 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
+}
+
+.admin-table__action .quiz-row-actions {
+    justify-content: flex-end;
 }
 
 .quiz-row-actions .admin__btn {
-    min-height: 48px;
+    min-height: 36px;
+    padding: 6px 12px;
     font-family: inherit;
     touch-action: manipulation;
 }

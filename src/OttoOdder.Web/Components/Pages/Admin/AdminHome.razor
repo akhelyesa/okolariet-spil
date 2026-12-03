@@ -8,12 +8,30 @@
 
 <div class="admin">
     <div class="admin__wrap">
-        <header class="admin__header">
+        <header class="admin-home__intro">
+            <p class="admin-home__eyebrow">Administration</p>
             <h1 class="admin__title">Hvad vil du administrere?</h1>
+            <p class="admin-home__lead">Vælg ét område. Ændringer vises på gæsternes skærm, når du gemmer.</p>
         </header>
 
-        <a class="admin__btn" href="/admin/quizzes">Quizzer</a>
-        <a class="admin__btn" href="/admin/infopages">Infosider</a>
+        <div class="admin-home__choices">
+            <a class="admin-home__choice" href="/admin/quizzes">
+                <span class="admin-home__icon" aria-hidden="true">?</span>
+                <span class="admin-home__copy">
+                    <span class="admin-home__name">Quizzer</span>
+                    <span class="admin-home__desc">Spørgsmål gæsterne svarer på. Opret og ret spørgsmål, svarmuligheder og rigtige svar.</span>
+                </span>
+                <span class="admin-home__open">Åbn →</span>
+            </a>
+            <a class="admin-home__choice" href="/admin/infopages">
+                <span class="admin-home__icon admin-home__icon--info" aria-hidden="true">i</span>
+                <span class="admin-home__copy">
+                    <span class="admin-home__name">Infosider</span>
+                    <span class="admin-home__desc">Tekst og billeder gæsterne læser. Ret overskrifter, tekster og billeder på informationssiderne.</span>
+                </span>
+                <span class="admin-home__open">Åbn →</span>
+            </a>
+        </div>
     </div>
 </div>
 

@@ -1,0 +1,4 @@
+.admin__table a:focus-visible {
+    outline: 3px solid #1b2a33;
+    outline-offset: 3px;
+}
