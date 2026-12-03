@@ -94,6 +94,7 @@ public class QuizPlayService
         {
             await _events.PublishAsync(new QuizCompletedEvent
             {
+                SessionId = session.Id,
                 QuizId = session.QuizId,
                 CorrectCount = score.CorrectCount,
                 TotalQuestions = score.TotalQuestions,

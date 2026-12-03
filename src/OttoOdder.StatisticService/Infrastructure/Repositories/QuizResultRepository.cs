@@ -22,13 +22,29 @@ public class QuizResultRepository : IQuizResultRepository
 
     public async Task<IReadOnlyList<QuizResult>> GetRecentAsync(Guid quizId, DateTime fromUtc)
     {
-        await _context.QuizResults
-            .Where(r => r.CompletedAt < fromUtc)
-            .ExecuteDeleteAsync();
 
         return await _context.QuizResults
             .AsNoTracking()
             .Where(r => r.QuizId == quizId && r.CompletedAt >= fromUtc)
             .ToListAsync();
+    }
+
+    public async Task<bool> SaveNicknameAsync(Guid quizId,Guid sessionId,string nickname)
+    {
+    var result = await _context.QuizResults
+        .SingleOrDefaultAsync(r =>
+            r.QuizId == quizId &&
+            r.SessionId == sessionId);
+
+    if (result is null)
+    {
+        return false;
+    }
+
+    result.Nickname = nickname;
+
+    await _context.SaveChangesAsync();
+
+    return true;
     }
 }
