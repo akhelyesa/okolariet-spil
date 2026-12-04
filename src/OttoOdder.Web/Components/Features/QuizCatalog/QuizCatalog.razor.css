@@ -141,3 +141,15 @@ button:focus-visible, a:focus-visible { outline: 4px solid #203e2d; outline-offs
 @keyframes catalog-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
 @media(max-width:800px) { .catalog-shell { padding:24px; }.difficulty-options,.quiz-grid { grid-template-columns:1fr; }.flow-steps { display:none; } }
 @media(prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }
+
+@media (min-width: 1000px) and (min-height: 650px) {
+    .catalog-shell { padding: 24px 32px; }
+    .catalog-intro { margin: 24px 0; }
+    .catalog-intro h1 { font-size: clamp(32px, 4vw, 48px); }
+    .nav-action { min-height: 50px; padding: 10px 20px; font-size: 17px; }
+    .quiz-card { height: 180px; padding: 18px; }
+    .quiz-grid { gap: 16px; }
+    .quiz-card h2 { font-size: 24px; margin: 8px 0; }
+    .quiz-card-action { min-height: 46px; padding: 10px 16px; }
+    .difficulty-card, .difficulty-card.medium, .difficulty-card.hard { min-height: 270px; }
+}

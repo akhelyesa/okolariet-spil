@@ -74,20 +74,10 @@
                     <h2 id="preview-title">Forhåndsvisning</h2>
                     <span class="admin__badge">Opdateres mens du skriver</span>
                 </div>
-                <p class="admin-form__hint">Ændringer vises først for gæster, når du gemmer. Layoutet tilpasses gæstens skærm.</p>
-                <article class="admin-preview__page">
-                    @if (PreviewImageUrl is string imageUrl)
-                    {
-                        <img @key="imageUrl" src="@imageUrl" alt="Infosidens billede" />
-                    }
-                    <span class="admin__eyebrow">Lær mere</span>
-                    <h3>@(string.IsNullOrWhiteSpace(_page.Title) ? "Din overskrift" : _page.Title)</h3>
-                    <p class="admin-preview__text">@(string.IsNullOrWhiteSpace(_page.Text) ? "Her vises din tekst, mens du skriver." : _page.Text)</p>
-                    @if (!string.IsNullOrWhiteSpace(_page.ButtonText) && Guid.TryParse(_selectedQuizId, out _))
-                    {
-                        <span class="admin-preview__button">@_page.ButtonText →</span>
-                    }
-                </article>
+                <p class="admin-form__hint">Ændringer vises først for gæster, når du gemmer. Samme indhold og layout som på gæstesiden, vist i mindre størrelse.</p>
+                <InfoPageContent Title="@_page.Title" Text="@_page.Text"
+                                 ImageUrl="@PreviewImageUrl" ButtonText="@_page.ButtonText"
+                                 QuizId="@PreviewQuizId" Preview="true" />
             </aside>
             </div>
         }
@@ -104,6 +94,8 @@
     private string? _error;
     private bool _isLoading = true;
     private bool _isSaving;
+
+    private Guid? PreviewQuizId => Guid.TryParse(_selectedQuizId, out var id) ? id : null;
 
     private string? PreviewImageUrl =>
         Uri.TryCreate(_page?.ImageUrl, UriKind.Absolute, out var uri)

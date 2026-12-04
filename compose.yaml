@@ -192,6 +192,10 @@ services:
 
   contentservice-dapr:
     image: daprio/daprd:1.16.0
+    # Include the sidecar when Watchtower updates its shared-network service.
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+      com.centurylinklabs.watchtower.no-pull: "true"
     command:
       - "./daprd"
       - "-app-id"
@@ -213,6 +217,10 @@ services:
 
   statisticsservice-dapr:
     image: daprio/daprd:1.16.0
+    # Include the sidecar when Watchtower updates its shared-network service.
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+      com.centurylinklabs.watchtower.no-pull: "true"
     command:
       - "./daprd"
       - "-app-id"

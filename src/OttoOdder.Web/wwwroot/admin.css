@@ -142,6 +142,31 @@
     font-weight: 500;
 }
 
+.admin__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 20px;
+}
+
+.admin__toolbar .admin__search {
+    flex: 1 1 280px;
+    min-width: 0;
+    max-width: 520px;
+    margin-bottom: 0;
+}
+
+.admin__toolbar .admin-search__field {
+    max-width: none;
+}
+
+.admin__toolbar > .admin__btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
 .admin-search__field {
     position: relative;
     max-width: 420px;
@@ -386,4 +411,87 @@
     .admin-form :is(input, select, textarea) { transition: none; }
     .admin__area { transition: none; }
     .admin__area:hover { transform: none; }
+}
+
+/* Shared quiz and info page table actions. */
+.admin__table a.admin-edit-link {
+    color: #a8665a;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin__table a.admin-edit-link:hover {
+    text-decoration: underline;
+}
+
+.admin__table a.admin-edit-link:focus-visible {
+    outline: 3px solid #1b2a33;
+    outline-offset: 3px;
+}
+
+.admin-delete-link {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: #a33;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-delete-link:hover {
+    text-decoration: underline;
+}
+
+.admin-delete-link:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.admin-delete-link:focus-visible {
+    outline: 3px solid #1b2a33;
+    outline-offset: 3px;
+}
+
+.admin-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.admin-table__action .admin-row-actions {
+    justify-content: flex-end;
+}
+
+.admin-row-actions .admin__btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-family: inherit;
+    touch-action: manipulation;
+}
+
+.admin__btn.admin-delete-button {
+    background: #a33;
+}
+
+.admin-row-actions .admin__btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.admin-row-actions .admin__btn:focus-visible {
+    outline: 3px solid #1b2a33;
+    outline-offset: 3px;
+}
+
+.admin-delete-confirmation {
+    padding: 16px;
+    border: 1px solid #e6b5b5;
+    border-radius: 8px;
+    background: #fff5f5;
+}
+
+.admin-delete-confirmation > p:first-child {
+    margin-top: 0;
 }

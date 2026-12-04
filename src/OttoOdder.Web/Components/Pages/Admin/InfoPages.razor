@@ -14,25 +14,34 @@
         <header class="admin__header">
             <h1 class="admin__title">Administrer infosider</h1>
             <nav class="admin__actions" aria-label="Administration">
-                <a class="admin__btn admin__btn--secondary" href="/admin">Administration</a>
-                <a class="admin__btn" href="/admin/infopages/new">Opret infoside</a>
+                <a class="admin__btn admin__btn--secondary" href="/admin"><UiIcon Name="administration" />Administration</a>
+                <button class="admin__btn" type="button" @onclick="LogOut"><UiIcon Name="logout" />Log af</button>
             </nav>
         </header>
 
-        <div class="admin__search">
-            <label for="info-search">Søg på titel</label>
-            <div class="admin-search__field">
-                <svg class="admin-search__icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-                    <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                </svg>
-                <input id="info-search"
-                       type="search"
-                       @bind="_searchText"
-                       @bind:event="oninput"
-                       placeholder="Skriv en titel" />
+        <div class="admin__toolbar">
+            <div class="admin__search">
+                <label for="info-search">Søg på titel</label>
+                <div class="admin-search__field">
+                    <svg class="admin-search__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                        <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                    <input id="info-search"
+                           type="search"
+                           @bind="_searchText"
+                           @bind:event="oninput"
+                           placeholder="Skriv en titel" />
+                </div>
             </div>
+
+            <a class="admin__btn" href="/admin/infopages/new"><UiIcon Name="plus" />Opret infoside</a>
         </div>
+
+        @if (_notice is not null)
+        {
+            <p class="admin__message" role="status">@_notice</p>
+        }
 
         @if (_isLoading)
         {
@@ -56,7 +65,7 @@
                 </div>
                 <h2>Der er ingen infosider endnu</h2>
                 <p>Opret den første side med tekst og billeder til gæsterne.</p>
-                <a class="admin__btn" href="/admin/infopages/new">+ Opret infoside</a>
+                <a class="admin__btn" href="/admin/infopages/new"><UiIcon Name="plus" />Opret infoside</a>
             </div>
         }
         else if (!FilteredPages.Any())
@@ -71,7 +80,7 @@
                         <tr>
                             <th scope="col">Titel</th>
                             <th scope="col">Knaptekst hos gæsten</th>
-                            <th scope="col" class="admin-table__action"><span class="admin-sr">Handling</span></th>
+                            <th scope="col" class="admin-table__action">Handling</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -81,9 +90,37 @@
                                 <td class="admin-table__title">@item.Title</td>
                                 <td class="@(string.IsNullOrWhiteSpace(item.ButtonText) ? "admin-table__muted" : null)">@(string.IsNullOrWhiteSpace(item.ButtonText) ? "Ingen knap" : item.ButtonText)</td>
                                 <td class="admin-table__action">
-                                    <a href="@($"/admin/infopages/{item.Id}/edit")">Rediger →</a>
+                                    <div class="admin-row-actions">
+                                        <a class="admin-edit-link" href="@($"/admin/infopages/{item.Id}/edit")"><UiIcon Name="edit" />Rediger</a>
+                                        <button class="admin-delete-link" type="button"
+                                                disabled="@_isDeleting" @onclick="() => RequestDelete(item)">
+                                            <UiIcon Name="trash" />Slet
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
+                            @if (_pageToDelete?.Id == item.Id)
+                            {
+                                <tr>
+                                    <td colspan="3">
+                                        <section class="admin-delete-confirmation" aria-label="Bekræft sletning">
+                                            <p>Vil du slette infosiden <strong>@item.Title</strong>?</p>
+                                            @if (_deleteError is not null)
+                                            {
+                                                <p class="admin__alert" role="alert">@_deleteError</p>
+                                            }
+                                            <div class="admin-row-actions">
+                                                <button class="admin__btn admin-delete-button" type="button"
+                                                        disabled="@_isDeleting" @onclick="DeletePageAsync">
+                                                    @(_isDeleting ? "Sletter..." : "Ja, slet infoside")
+                                                </button>
+                                                <button class="admin__btn admin__btn--secondary" type="button"
+                                                        disabled="@_isDeleting" @onclick="CancelDelete">Annuller</button>
+                                            </div>
+                                        </section>
+                                    </td>
+                                </tr>
+                            }
                         }
                     </tbody>
                 </table>
@@ -93,10 +130,77 @@
 </div>
 
 @code {
+    private void LogOut()
+    {
+        Session.LogOut();
+        Navigation.NavigateTo("/");
+    }
+
     private List<InfoPageSummaryDto> _pages = [];
     private string _searchText = "";
     private string? _error;
     private bool _isLoading = true;
+    private InfoPageSummaryDto? _pageToDelete;
+    private bool _isDeleting;
+    private string? _deleteError;
+    private string? _notice;
+
+    private void RequestDelete(InfoPageSummaryDto page)
+    {
+        if (_isDeleting) return;
+        _pageToDelete = page;
+        _deleteError = null;
+        _notice = null;
+    }
+
+    private void CancelDelete()
+    {
+        if (_isDeleting) return;
+        _pageToDelete = null;
+        _deleteError = null;
+    }
+
+    private async Task DeletePageAsync()
+    {
+        if (_pageToDelete is not { } page || _isDeleting) return;
+
+        _isDeleting = true;
+        _deleteError = null;
+        try
+        {
+            await ContentApi.DeleteInfoPageAsync(page.Id);
+            _pages.RemoveAll(item => item.Id == page.Id);
+            _pageToDelete = null;
+            _notice = $"Infosiden \"{page.Title}\" er slettet.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            _pages.RemoveAll(item => item.Id == page.Id);
+            _pageToDelete = null;
+            _notice = "Infosiden findes ikke længere. Den er fjernet fra oversigten.";
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            Session.LogOut();
+            Navigation.NavigateTo("/admin/login");
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Forbidden)
+        {
+            _deleteError = "Du har ikke adgang til at slette infosider.";
+        }
+        catch (HttpRequestException)
+        {
+            _deleteError = "Infosiden kunne ikke slettes. Prøv igen.";
+        }
+        catch (TaskCanceledException)
+        {
+            _deleteError = "Sletningen tog for lang tid. Genindlæs oversigten for at kontrollere, om infosiden blev slettet.";
+        }
+        finally
+        {
+            _isDeleting = false;
+        }
+    }
 
     private IEnumerable<InfoPageSummaryDto> FilteredPages =>
         _pages.Where(page =>
