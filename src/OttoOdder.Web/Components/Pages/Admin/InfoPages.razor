@@ -20,12 +20,18 @@
         </header>
 
         <div class="admin__search">
-            <label for="info-search">Søg efter infoside</label>
-            <input id="info-search"
-                   type="search"
-                   @bind="_searchText"
-                   @bind:event="oninput"
-                   placeholder="Skriv en titel" />
+            <label for="info-search">Søg på titel</label>
+            <div class="admin-search__field">
+                <svg class="admin-search__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input id="info-search"
+                       type="search"
+                       @bind="_searchText"
+                       @bind:event="oninput"
+                       placeholder="Skriv en titel" />
+            </div>
         </div>
 
         @if (_isLoading)
@@ -41,7 +47,17 @@
         }
         else if (_pages.Count == 0)
         {
-            <p class="admin__message">Der er endnu ingen infosider.</p>
+            <div class="admin-empty">
+                <div class="admin-empty__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" />
+                        <path d="M14 3.8V8h4.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                </div>
+                <h2>Der er ingen infosider endnu</h2>
+                <p>Opret den første side med tekst og billeder til gæsterne.</p>
+                <a class="admin__btn" href="/admin/infopages/new">+ Opret infoside</a>
+            </div>
         }
         else if (!FilteredPages.Any())
         {
@@ -54,18 +70,18 @@
                     <thead>
                         <tr>
                             <th scope="col">Titel</th>
-                            <th scope="col">Knap</th>
-                            <th scope="col">Handling</th>
+                            <th scope="col">Knaptekst hos gæsten</th>
+                            <th scope="col" class="admin-table__action"><span class="admin-sr">Handling</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in FilteredPages)
                         {
                             <tr @key="item.Id">
-                                <td>@item.Title</td>
-                                <td>@(string.IsNullOrWhiteSpace(item.ButtonText) ? "Ingen knap" : item.ButtonText)</td>
-                                <td>
-                                    <a href="@($"/admin/infopages/{item.Id}/edit")">Rediger</a>
+                                <td class="admin-table__title">@item.Title</td>
+                                <td class="@(string.IsNullOrWhiteSpace(item.ButtonText) ? "admin-table__muted" : null)">@(string.IsNullOrWhiteSpace(item.ButtonText) ? "Ingen knap" : item.ButtonText)</td>
+                                <td class="admin-table__action">
+                                    <a href="@($"/admin/infopages/{item.Id}/edit")">Rediger →</a>
                                 </td>
                             </tr>
                         }

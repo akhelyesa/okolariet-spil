@@ -23,12 +23,18 @@
         </header>
 
         <div class="admin__search">
-            <label for="search">Søg efter quiz</label>
-            <input id="search"
-                   type="search"
-                   @bind="_searchText"
-                   @bind:event="oninput"
-                   placeholder="Skriv en titel" />
+            <label for="search">Søg på titel</label>
+            <div class="admin-search__field">
+                <svg class="admin-search__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <input id="search"
+                       type="search"
+                       @bind="_searchText"
+                       @bind:event="oninput"
+                       placeholder="Skriv en titel" />
+            </div>
         </div>
 
         @if (_notice is not null)
@@ -49,7 +55,17 @@
         }
         else if (_quizzes.Count == 0)
         {
-            <p class="admin__message">Der er endnu ingen quizzer.</p>
+            <div class="admin-empty">
+                <div class="admin-empty__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5A1.5 1.5 0 0 1 7.5 3.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" />
+                        <path d="M14 3.8V8h4.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                </div>
+                <h2>Der er ingen quizzer endnu</h2>
+                <p>Opret den første quiz med spørgsmål til gæsterne.</p>
+                <a class="admin__btn" href="/admin/quizzes/new">+ Opret quiz</a>
+            </div>
         }
         else if (!FilteredQuizzes.Any())
         {
@@ -64,22 +80,22 @@
                             <th scope="col">Titel</th>
                             <th scope="col">Sværhedsgrad</th>
                             <th scope="col">Synlighed for gæster</th>
-                            <th scope="col">Handling</th>
+                            <th scope="col" class="admin-table__action">Handling</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var quiz in FilteredQuizzes)
                         {
                             <tr @key="quiz.Id">
-                                <td>@quiz.Title</td>
+                                <td class="admin-table__title">@quiz.Title</td>
                                 <td>
                                     <span class="admin__badge">@GetDifficultyText(quiz.Difficulty)</span>
                                 </td>
                                 <td>@(quiz.IsActive ? "Synlig" : "Skjult – ikke aktiv")</td>
-                                <td>
+                                <td class="admin-table__action">
                                     <div class="quiz-row-actions">
-                                        <a href="@($"/admin/quizzes/{quiz.Id}/edit")">Rediger</a>
-                                        <button class="admin__btn quiz-delete-button" type="button"
+                                        <a class="quiz-edit-link" href="@($"/admin/quizzes/{quiz.Id}/edit")">Rediger →</a>
+                                        <button class="quiz-delete-link" type="button"
                                                 disabled="@_isDeleting" @onclick="() => RequestDelete(quiz)">
                                             Slet
                                         </button>

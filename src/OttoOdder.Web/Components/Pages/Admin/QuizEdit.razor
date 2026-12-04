@@ -11,9 +11,9 @@
 
 <div class="admin">
     <div class="admin__wrap">
-        <header class="admin__header">
+        <a class="admin-back" href="/admin/quizzes">← Tilbage til oversigten</a>
+        <header class="admin-page__header">
             <h1 class="admin__title">@(Id.HasValue ? "Rediger quiz" : "Opret quiz")</h1>
-            <a class="admin__btn admin__btn--secondary" href="/admin/quizzes">Tilbage til oversigten</a>
         </header>
 
         @if (_error is not null)
