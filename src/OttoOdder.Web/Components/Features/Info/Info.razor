@@ -49,7 +49,7 @@
         else if (_selected is null)
         {
             <div class="info-choices" aria-label="Vælg en infoside">
-                @for (var index = 0; index < _pages.Count; index++)
+                @for (var index = _pageIndex * PageSize; index < Math.Min((_pageIndex + 1) * PageSize, _pages.Count); index++)
                 {
                     var item = _pages[index];
                     <button class="info-choice @CardClass(index)" type="button" @key="item.Id"
@@ -60,38 +60,27 @@
                     </button>
                 }
             </div>
+            @if (_pages.Count > PageSize)
+            {
+                <nav class="info-pagination" aria-label="Flere emner">
+                    <button class="info-back" disabled="@(_pageIndex == 0)" @onclick="() => _pageIndex--">← Forrige</button>
+                    <span>Side @(_pageIndex + 1) af @((_pages.Count + PageSize - 1) / PageSize)</span>
+                    <button class="info-back" disabled="@((_pageIndex + 1) * PageSize >= _pages.Count)" @onclick="() => _pageIndex++">Næste →</button>
+                </nav>
+            }
         }
         else
         {
-            var hasImage = !string.IsNullOrWhiteSpace(_selected.ImageUrl);
-            var hasQuiz = !string.IsNullOrWhiteSpace(_selected.ButtonText) && _selected.QuizId is not null;
-
-            <article class="info-card @(hasImage ? "has-image" : "")">
-                <div class="info-card-body">
-                    <button class="info-back" type="button" @onclick="Close">← Alle emner</button>
-                    <h2 class="info-title">@_selected.Title</h2>
-
-                    @if (!string.IsNullOrWhiteSpace(_selected.Text))
-                    {
-                        <p class="info-text">@_selected.Text</p>
-                    }
-
-                    @if (hasQuiz)
-                    {
-                        <a class="info-button" href="@($"/play/{_selected.QuizId}")">@_selected.ButtonText →</a>
-                    }
-                </div>
-
-                @if (hasImage)
-                {
-                    <img class="info-image" src="@_selected.ImageUrl" alt="" />
-                }
-            </article>
+            <InfoPageContent Title="@_selected.Title" Text="@_selected.Text"
+                             ImageUrl="@_selected.ImageUrl" ButtonText="@_selected.ButtonText"
+                             QuizId="@_selected.QuizId" OnBack="Close" />
         }
     </div>
 </main>
 
 @code {
+    private const int PageSize = 6;
+    private int _pageIndex;
     private List<InfoPageFormModel> _pages = [];
     private InfoPageFormModel? _selected;
     private bool _isLoading = true;

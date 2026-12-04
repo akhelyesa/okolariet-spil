@@ -1,0 +1,22 @@
+@* Decorative icons: the adjacent button text supplies the accessible name. *@
+<svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="@IconPath" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    private string IconPath => Name switch
+    {
+        "plus" => "M12 5v14 M5 12h14",
+        "administration" => "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
+        "logout" => "M10 4H5v16h5 M10 12h10 M16 8l4 4-4 4",
+        "edit" => "M14 5l5 5 M4 20l5-1L20 8a2.1 2.1 0 0 0-5-3L4 16z M13 20h7",
+        "trash" => "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v7 M14 10v7",
+        "back" => "M10 5l-7 7 7 7 M3 12h18",
+        "trophy" => "M7 3h10v6a5 5 0 0 1-10 0z M7 5H3v3a4 4 0 0 0 4 4 M17 5h4v3a4 4 0 0 1-4 4 M12 14v6 M8 21h8",
+        _ => throw new ArgumentOutOfRangeException(nameof(Name), Name, "Unknown UI icon.")
+    };
+}

@@ -1,7 +1,4 @@
-<div class="ambient-layer @(Dark ? "ambient-layer--dark" : "ambient-layer--light") @(_paused ? "ambient-layer--paused" : "")" aria-hidden="true">
-    <div class="ambient-orb ambient-orb--one"></div>
-    <div class="ambient-orb ambient-orb--two"></div>
-    <div class="ambient-orb ambient-orb--three"></div>
+<div class="ambient-layer @(Dark ? "ambient-layer--dark" : "ambient-layer--light")" aria-hidden="true">
     @if (Dark)
     {
         <div class="forest-hill forest-hill--back"></div>
@@ -9,11 +6,13 @@
         <span class="forest-tree forest-tree--one"></span>
         <span class="forest-tree forest-tree--two"></span>
     }
+    else
+    {
+        <div class="ambient-orb ambient-orb--one"></div>
+        <div class="ambient-orb ambient-orb--two"></div>
+        <div class="ambient-orb ambient-orb--three"></div>
+    }
 </div>
-<button type="button" class="ambient-toggle @(Dark ? "ambient-toggle--dark" : "")" aria-pressed="@_paused" @onclick="() => _paused = !_paused">
-    @(_paused ? "▷ Start baggrund" : "Ⅱ Pause baggrund")
-</button>
 @code {
     [Parameter] public bool Dark { get; set; }
-    private bool _paused;
 }

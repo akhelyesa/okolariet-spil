@@ -33,7 +33,7 @@
                 }
             </div>
         }
-        else if (isFinished) { <span class="quiz-progress">✓ Quiz gennemført</span> }
+        else if (isFinished && (weeklyRank?.IsTopTen != true || rankToastDismissed)) { <span class="quiz-progress">✓ Quiz gennemført</span> }
     </nav>
     @if (errorMessage is not null)
     {
@@ -48,14 +48,14 @@
                 <button class="rank-toast__close" type="button" aria-label="Luk top-10-besked" @onclick="() => rankToastDismissed = true">×</button>
                 <div role="status">
                     <p class="guest-kicker">Du ramte top-10!</p>
-                    <strong>@weeklyRank.Position. plads ★</strong>
+                    <strong>@weeklyRank.Position. plads</strong>
                     <p>Flot spillet! Du er blandt ugens bedste.</p>
                 </div>
             </aside>
         }
         <div class="result-layout">
             <section class="result-main">
-                <img class="result-otto" src="/images/odder.png" alt="Otto Odder" />
+                <AnimatedOtto Class="result-otto" Animation="@(weeklyRank?.IsTopTen == true ? AnimatedOtto.Reaction.Celebrate : AnimatedOtto.Reaction.Idle)" />
                 <p class="guest-kicker">Godt spillet!</p><h1>Tak for hjælpen!</h1>
                 <p class="result-percent">@score.Percent<span> %</span></p>
                 <p>@score.CorrectCount rigtige ud af @score.TotalQuestions</p>
@@ -85,7 +85,6 @@
                     <p role="status">@rankingMessage</p>
                     @if (weeklyRank is null) { <button class="guest-button secondary" @onclick="LoadRankingAsync">Prøv igen</button> }
                 }
-                <p class="rank-footnote">En ny uge, en ny chance. Ranglisten starter forfra hver mandag.</p>
             </aside>
         </div>
     }
@@ -96,7 +95,7 @@
     else
     {
         <div class="play-heading" @key="currentQuestion.Id">
-            <img class="question-otto @(feedback?.GuestWasRight == true ? "otto-cheer" : "")" src="/images/odder.png" alt="Otto Odder" />
+            <AnimatedOtto Class="question-otto" Animation="@(feedback?.GuestWasRight == true ? AnimatedOtto.Reaction.Hop : AnimatedOtto.Reaction.Idle)" />
             <div><p class="question-label">Otto spørger</p><h1 tabindex="-1" @ref="questionHeading">@currentQuestion.Text</h1><p>Vælg ét svar</p></div>
         </div>
         @if (feedback is null)

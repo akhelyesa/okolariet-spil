@@ -8,8 +8,8 @@
 <main class="leaderboard-page">
     <AmbientBackdrop />
 <div class="leaderboard-shell">
-    <nav class="guest-nav"><a class="guest-button secondary" href="/leaderboard">← Alle ranglister</a><span>GENBRUGSBYEN</span></nav>
-    <header class="leaderboard-heading"><p class="guest-kicker">Små valg. Store resultater.</p><h1>Ugens top-10 ★</h1><h2 class="leaderboard-quiz-title">@quizTitle</h2><p>De bedste resultater på denne quiz. Ny rangliste hver mandag kl. 00 dansk tid.</p></header>
+    <nav class="guest-nav"><a class="guest-button secondary" href="/leaderboard">← Ugens scoreboard</a><span>GENBRUGSBYEN</span></nav>
+    <header class="leaderboard-heading"><p class="guest-kicker">Små valg. Store resultater.</p><h1>Ugens top-10</h1><h2 class="leaderboard-quiz-title">@quizTitle</h2><p>De bedste resultater på denne quiz.</p></header>
     @if (error is not null) { <p role="alert" class="guest-error">@error</p> }
     @if (loading && entries.Count == 0) { <p role="status">Henter ugens resultater…</p> }
     else if (entries.Count == 0 && error is null)
@@ -26,7 +26,6 @@
         </ol>
     }
     <footer class="leaderboard-actions"><button class="guest-button secondary" disabled="@loading" @onclick="LoadAsync">@(loading ? "Opdaterer…" : "Opdater ranglisten")</button><a class="guest-button" href="/quizzer">Prøv en ny quiz →</a></footer>
-    <p class="leaderboard-note">Ved samme procent kommer den tidligste gennemførelse først. Ranglisten opdateres automatisk.</p>
 </div>
 </main>
 

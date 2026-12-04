@@ -8,33 +8,35 @@
 
 @inject ContentApiClient ContentApi
 
-<PageTitle>Administrer quizzer</PageTitle>
+<PageTitle>Administrer quiz</PageTitle>
 
 <div class="admin">
     <div class="admin__wrap">
         <header class="admin__header">
-            <h1 class="admin__title">Administrer quizzer</h1>
+            <h1 class="admin__title">Administrer quiz</h1>
             <nav class="quiz-admin-nav" aria-label="Administration">
-                <a class="admin__btn admin__btn--secondary" href="/admin">Administration</a>
-                <a class="admin__btn" href="/admin/quizzes/new">Opret quiz</a>
-                <a class="admin__btn admin__btn--secondary" href="/">Tilbage til startskærmen</a>
-                <button class="admin__btn" type="button" @onclick="LogOut">Log af</button>
+                <a class="admin__btn admin__btn--secondary" href="/admin"><UiIcon Name="administration" />Administration</a>
+                <button class="admin__btn" type="button" @onclick="LogOut"><UiIcon Name="logout" />Log af</button>
             </nav>
         </header>
 
-        <div class="admin__search">
-            <label for="search">Søg på titel</label>
-            <div class="admin-search__field">
-                <svg class="admin-search__icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-                    <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                </svg>
-                <input id="search"
-                       type="search"
-                       @bind="_searchText"
-                       @bind:event="oninput"
-                       placeholder="Skriv en titel" />
+        <div class="admin__toolbar">
+            <div class="admin__search">
+                <label for="search">Søg på titel</label>
+                <div class="admin-search__field">
+                    <svg class="admin-search__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                        <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                    <input id="search"
+                           type="search"
+                           @bind="_searchText"
+                           @bind:event="oninput"
+                           placeholder="Skriv en titel" />
+                </div>
             </div>
+
+            <a class="admin__btn" href="/admin/quizzes/new"><UiIcon Name="plus" />Opret quiz</a>
         </div>
 
         @if (_notice is not null)
@@ -64,7 +66,7 @@
                 </div>
                 <h2>Der er ingen quizzer endnu</h2>
                 <p>Opret den første quiz med spørgsmål til gæsterne.</p>
-                <a class="admin__btn" href="/admin/quizzes/new">+ Opret quiz</a>
+                <a class="admin__btn" href="/admin/quizzes/new"><UiIcon Name="plus" />Opret quiz</a>
             </div>
         }
         else if (!FilteredQuizzes.Any())
@@ -93,11 +95,11 @@
                                 </td>
                                 <td>@(quiz.IsActive ? "Synlig" : "Skjult – ikke aktiv")</td>
                                 <td class="admin-table__action">
-                                    <div class="quiz-row-actions">
-                                        <a class="quiz-edit-link" href="@($"/admin/quizzes/{quiz.Id}/edit")">Rediger →</a>
-                                        <button class="quiz-delete-link" type="button"
+                                    <div class="admin-row-actions">
+                                        <a class="admin-edit-link" href="@($"/admin/quizzes/{quiz.Id}/edit")"><UiIcon Name="edit" />Rediger</a>
+                                        <button class="admin-delete-link" type="button"
                                                 disabled="@_isDeleting" @onclick="() => RequestDelete(quiz)">
-                                            Slet
+                                            <UiIcon Name="trash" />Slet
                                         </button>
                                     </div>
                                 </td>
@@ -106,14 +108,14 @@
                             {
                                 <tr>
                                     <td colspan="4">
-                                        <section class="quiz-delete-confirmation" aria-label="Bekræft sletning">
+                                        <section class="admin-delete-confirmation" aria-label="Bekræft sletning">
                                             <p>Vil du slette quizzen <strong>@quiz.Title</strong> og dens spørgsmål?</p>
                                             @if (_deleteError is not null)
                                             {
                                                 <p class="admin__alert" role="alert">@_deleteError</p>
                                             }
-                                            <div class="quiz-row-actions">
-                                                <button class="admin__btn quiz-delete-button" type="button"
+                                            <div class="admin-row-actions">
+                                                <button class="admin__btn admin-delete-button" type="button"
                                                         disabled="@_isDeleting" @onclick="DeleteQuizAsync">
                                                     @(_isDeleting ? "Sletter..." : "Ja, slet quiz")
                                                 </button>

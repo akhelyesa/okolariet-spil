@@ -1,0 +1,37 @@
+<div class="info-content-frame">
+    <article class="info-content @(string.IsNullOrWhiteSpace(ImageUrl) ? "" : "has-image")">
+        <div class="info-content-body">
+            <button class="info-content-back" type="button" disabled="@Preview" @onclick="OnBack">← Alle emner</button>
+            <h2>@Title</h2>
+            @if (!string.IsNullOrWhiteSpace(Text))
+            {
+                <p class="info-content-text">@Text</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(ButtonText) && QuizId.HasValue)
+            {
+                @if (Preview)
+                {
+                    <button class="info-content-action" type="button" disabled>@ButtonText →</button>
+                }
+                else
+                {
+                    <a class="info-content-action" href="@($"/play/{QuizId}")">@ButtonText →</a>
+                }
+            }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(ImageUrl))
+        {
+            <img class="info-content-image" src="@ImageUrl" alt="" />
+        }
+    </article>
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? ImageUrl { get; set; }
+    [Parameter] public string? ButtonText { get; set; }
+    [Parameter] public Guid? QuizId { get; set; }
+    [Parameter] public bool Preview { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+}
