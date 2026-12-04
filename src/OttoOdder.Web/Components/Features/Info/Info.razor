@@ -1,4 +1,4 @@
-﻿@page "/info"
+@page "/info"
 
 @using OttoOdder.Web.ApiClients
 @using OttoOdder.Web.Models
@@ -7,6 +7,7 @@
 <PageTitle>Info – GenbrugsByen</PageTitle>
 
 <main class="info-page">
+    <AmbientBackdrop />
     <div class="info-shell">
 
         <header class="info-nav">
@@ -55,6 +56,7 @@
                             @onclick="() => Open(item)">
                         <h2>@item.Title</h2>
                         <p>@Teaser(item.Text)</p>
+                        <span class="info-choice-action">Læs mere →</span>
                     </button>
                 }
             </div>
@@ -103,7 +105,7 @@
 
     private static string CardClass(int index)
     {
-        var wide = index % 4 is 0 or 3 ? "info-choice-wide" : "";
+
         var tone = (index % 4) switch
         {
             0 => "info-choice-cream",
@@ -111,7 +113,7 @@
             2 => "info-choice-green",
             _ => "info-choice-sand"
         };
-        return $"{wide} {tone}";
+        return tone;
     }
 
     private static string Teaser(string? text)

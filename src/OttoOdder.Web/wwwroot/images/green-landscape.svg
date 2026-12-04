@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<rect width="1600" height="1000" fill="#c8d9d5"/>
+<circle cx="240" cy="170" r="80" fill="#e6e1ad"/>
+<g fill="#e9edd6"><path d="M110 190c-40-45 30-80 60-40 70-12 95 50 20 52H100z"/><path d="M1160 170c-30-45 35-65 55-25 70-5 80 38 10 40h-70z"/><path d="M1390 85c-20-30 20-55 40-20 55-10 65 25 10 30h-55z"/></g>
+<path d="M0 770Q260 650 620 820T1600 740V1000H0" fill="#d0dcbc"/>
+<path d="M0 890Q400 740 810 910T1600 800V1000H0" fill="#c3d3ad"/>
+<path d="M390 1000Q800 760 1600 920V1000" fill="#b9cca4"/>
+<g fill="#a6bd90"><path d="M95 895v-160h12v160zm1410 0V720h14v175z"/><ellipse cx="100" cy="740" rx="45" ry="80"/><ellipse cx="1510" cy="730" rx="50" ry="84"/><path d="m1480 765 40-70 40 70zm-1340 30 40-70 40 70zm-10-60 50-80 50 80z"/></g>
+<g fill="#e7edcf"><path d="m205 785 35-30 35 30v45h-70zm90 5 35-30 35 30v45h-70z"/></g><g fill="#a6bd90"><path d="m195 785 45-43 45 43zm90 5 45-43 45 43z"/><path d="M230 800h15v30h-15zm90 5h15v30h-15z"/></g>
+</svg>

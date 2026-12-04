@@ -1,3 +1,21 @@
+/* Kiosk UI: ordinary content isn't editable/selectable; form fields still are. */
+body {
+    margin: 0;
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+    caret-color: transparent;
+}
+input, textarea, [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
+    caret-color: auto;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+textarea, [contenteditable="true"] { cursor: text; }
+a[href], button:not(:disabled), select, input[type=checkbox], input[type=radio] { cursor: pointer; }
+img { -webkit-user-drag: none; }
+
 h1:focus {
     outline: none;
 }

@@ -205,7 +205,7 @@ public class QuizListItemDto
 }
 
 public record StartSessionResponse(Guid SessionId);
-public record PlayQuestionDto(Guid Id, string Text, List<PlayAnswerDto> Answers);
+public record PlayQuestionDto(Guid Id, string Text, List<PlayAnswerDto> Answers, int TotalQuestions = 0, int QuestionNumber = 0);
 public record PlayAnswerDto(Guid Id, string Text);
 public record PlayFeedbackDto(bool GuestWasRight, string RightAnswerText, string FactText);
 public record PlayScoreDto(int CorrectCount, int TotalQuestions, int Percent);

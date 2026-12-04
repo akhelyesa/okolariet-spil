@@ -12,20 +12,14 @@
 
 <div class="admin">
     <div class="admin__wrap">
-        <a class="admin-back" href="/admin">← Tilbage til Quizzer og Infosider</a>
-
-        <header class="admin-page__header">
-            <div>
-                <h1 class="admin__title">Administrer quizzer</h1>
-                <p class="admin-page__lead">Quizzer er de spørgsmål, gæsterne svarer på. Her opretter og retter du spørgsmål, svar og det rigtige svar.</p>
-            </div>
-            <div class="quiz-header-actions">
-                <a class="admin__btn" href="/admin/quizzes/new">+ Opret quiz</a>
-                <nav class="quiz-utilities" aria-label="Andre handlinger">
-                    <a href="/">Tilbage til startskærmen</a>
-                    <button type="button" @onclick="LogOut">Log af</button>
-                </nav>
-            </div>
+        <header class="admin__header">
+            <h1 class="admin__title">Administrer quizzer</h1>
+            <nav class="quiz-admin-nav" aria-label="Administration">
+                <a class="admin__btn admin__btn--secondary" href="/admin">Administration</a>
+                <a class="admin__btn" href="/admin/quizzes/new">Opret quiz</a>
+                <a class="admin__btn admin__btn--secondary" href="/">Tilbage til startskærmen</a>
+                <button class="admin__btn" type="button" @onclick="LogOut">Log af</button>
+            </nav>
         </header>
 
         <div class="admin__search">

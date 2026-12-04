@@ -27,10 +27,11 @@
         }
         else if (_quiz is not null)
         {
+            <div class="quiz-form">
             <EditForm Model="_quiz"
                       OnSubmit="SaveAsync"
                       FormName="QuizEditor"
-                      class="quiz-form">
+                      class="quiz-form__body">
 
                 <fieldset class="quiz-form__card" disabled="@_isSaving">
                     <legend>Quizoplysninger</legend>
@@ -38,7 +39,7 @@
                     <div class="quiz-form__field">
                         <label>
                             Titel
-                            <InputText @bind-Value="_quiz.Title" />
+                            <InputText @bind-Value="_quiz.Title" placeholder="Fx Sorter med Otto" />
                         </label>
                     </div>
 
@@ -55,62 +56,51 @@
 
                     <label class="quiz-form__check">
                         <InputCheckbox @bind-Value="_quiz.IsActive" />
-                        Aktiv
+                        Synlig for gæster
                     </label>
                 </fieldset>
 
                 @foreach (var question in _quiz.Questions)
                 {
-                    <fieldset class="quiz-form__card" @key="question">
-                        <legend>Spørgsmål</legend>
+                    <fieldset class="quiz-form__card" @key="question" disabled="@_isSaving">
+                        <legend>Spørgsmål @(_quiz.Questions.IndexOf(question) + 1)</legend>
 
                         <div class="quiz-form__field">
                             <label>
                                 Spørgsmålstekst
-                                <InputText @bind-Value="question.Text" />
+                                <InputTextArea @bind-Value="question.Text" rows="2" placeholder="Hvad vil du spørge gæsten om?" />
                             </label>
                         </div>
 
                         <div class="quiz-form__field">
                             <label>
                                 Faktatekst
-                                <InputTextArea @bind-Value="question.FactText" />
+                                <InputTextArea @bind-Value="question.FactText" rows="4" placeholder="Forklar svaret med en kort, interessant fakta." />
+                                <span class="admin-form__hint">Vises efter gæsten har svaret.</span>
                             </label>
                         </div>
 
-                        <div class="admin__table-wrap">
-                            <table class="admin__table">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Svartekst</th>
-                                        <th scope="col">Korrekt</th>
-                                        <th scope="col">Handling</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var answer in question.Answers)
-                                    {
-                                        <tr @key="answer">
-                                            <td>
-                                                <InputText @bind-Value="answer.Text" />
-                                            </td>
-                                            <td>
-                                                <label class="quiz-form__check">
-                                                    <InputCheckbox @bind-Value="answer.IsCorrect" />
-                                                    Korrekt
-                                                </label>
-                                            </td>
-                                            <td>
-                                                <button type="button"
-                                                        disabled="@(question.Answers.Count <= 2)"
-                                                        @onclick="() => question.Answers.Remove(answer)">
-                                                    Fjern
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
+                        <div class="quiz-form__answers">
+                            <h2>Svarmuligheder</h2>
+                            <p class="admin-form__hint">Tilføj 2–4 svar, og markér præcis ét som korrekt.</p>
+                            @foreach (var answer in question.Answers)
+                            {
+                                <div class="quiz-answer-editor @(answer.IsCorrect ? "quiz-answer-editor--correct" : "")" @key="answer">
+                                    <label class="quiz-answer-editor__text">
+                                        Svar @(question.Answers.IndexOf(answer) + 1)
+                                        <InputTextArea @bind-Value="answer.Text" rows="2" placeholder="Skriv en svarmulighed" />
+                                    </label>
+                                    <div class="quiz-answer-editor__actions">
+                                        <label class="quiz-form__check">
+                                            <InputCheckbox @bind-Value="answer.IsCorrect" />
+                                            Korrekt svar
+                                        </label>
+                                        <button class="quiz-form__remove" type="button"
+                                                disabled="@(question.Answers.Count <= 2)"
+                                                @onclick="() => question.Answers.Remove(answer)">Fjern svar</button>
+                                    </div>
+                                </div>
+                            }
                         </div>
 
                         <div class="quiz-form__actions">
@@ -129,15 +119,16 @@
                 }
 
                 <div class="quiz-form__actions">
-                    <button class="admin__btn admin__btn--secondary" type="button" @onclick="AddQuestion">
+                    <button class="admin__btn admin__btn--secondary" type="button" disabled="@_isSaving" @onclick="AddQuestion">
                         Tilføj spørgsmål
                     </button>
 
-                    <button class="admin__btn" type="submit">
+                    <button class="admin__btn" type="submit" disabled="@_isSaving">
                         @(_isSaving ? "Gemmer..." : "Gem quiz")
                     </button>
                 </div>
             </EditForm>
+            </div>
         }
     </div>
 </div>

@@ -15,7 +15,10 @@ public class QuizCompletedHandler
 
     public Task HandleAsync(QuizCompletedEvent quizCompleted)
     {
-        var result = new QuizResult(quizCompleted.QuizId, quizCompleted.CorrectCount, quizCompleted.TotalQuestions, quizCompleted.Percent, quizCompleted.CompletedAt);
+        var result = new QuizResult(quizCompleted.QuizId, quizCompleted.CorrectCount, quizCompleted.TotalQuestions, quizCompleted.Percent, quizCompleted.CompletedAt)
+        {
+            SessionId = quizCompleted.SessionId
+        };
         return _results.AddAsync(result);
     }
 }

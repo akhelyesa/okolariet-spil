@@ -1,41 +1,50 @@
-﻿@page "/admin"
+@page "/admin"
 
 @using OttoOdder.Web.Services
 @inject AdminSession Session
 @inject NavigationManager Navigation
 
-<PageTitle>Vælg område</PageTitle>
+<PageTitle>Administration</PageTitle>
 
 <div class="admin">
     <div class="admin__wrap">
-        <header class="admin-home__intro">
-            <p class="admin-home__eyebrow">Administration</p>
-            <h1 class="admin__title">Hvad vil du administrere?</h1>
-            <p class="admin-home__lead">Vælg ét område. Ændringer vises på gæsternes skærm, når du gemmer.</p>
+        <header class="admin__header">
+            <div>
+                <p class="admin__eyebrow">GenbrugsByen · Medarbejder</p>
+                <h1 class="admin__title">Hvad vil du administrere?</h1>
+            </div>
+            <nav class="admin__actions" aria-label="Administration">
+                <a class="admin__btn admin__btn--secondary" href="/">Tilbage til startskærmen</a>
+                <button class="admin__btn" type="button" @onclick="LogOut">Log af</button>
+            </nav>
         </header>
 
-        <div class="admin-home__choices">
-            <a class="admin-home__choice" href="/admin/quizzes">
-                <span class="admin-home__icon" aria-hidden="true">?</span>
-                <span class="admin-home__copy">
-                    <span class="admin-home__name">Quizzer</span>
-                    <span class="admin-home__desc">Spørgsmål gæsterne svarer på. Opret og ret spørgsmål, svarmuligheder og rigtige svar.</span>
-                </span>
-                <span class="admin-home__open">Åbn →</span>
+        <p class="admin__intro">Opdater det indhold, gæsterne møder på skærmen.</p>
+        <div class="admin__areas">
+            <a class="admin__area" href="/admin/quizzes">
+                <span class="admin__eyebrow">Spil med Otto</span>
+                <h2>Quizzer</h2>
+                <p>Opret og rediger spørgsmål, svar og fakta. Vælg, hvilke quizzer gæsterne kan se.</p>
+                <span class="admin__area-link">Administrer quizzer →</span>
             </a>
-            <a class="admin-home__choice" href="/admin/infopages">
-                <span class="admin-home__icon admin-home__icon--info" aria-hidden="true">i</span>
-                <span class="admin-home__copy">
-                    <span class="admin-home__name">Infosider</span>
-                    <span class="admin-home__desc">Tekst og billeder gæsterne læser. Ret overskrifter, tekster og billeder på informationssiderne.</span>
-                </span>
-                <span class="admin-home__open">Åbn →</span>
+            <a class="admin__area admin__area--cream" href="/admin/infopages">
+                <span class="admin__eyebrow">Lær mere</span>
+                <h2>Infosider</h2>
+                <p>Rediger tekster, billedlinks og quizknapper. Se en forhåndsvisning, mens du skriver.</p>
+                <span class="admin__area-link">Administrer infosider →</span>
             </a>
+            <a class="admin__area" href="/leaderboard"><span class="admin__eyebrow">Gæsternes resultater</span><h2>Ugens ranglister</h2><p>Se den samme top-10-oversigt, som gæsterne møder.</p><span class="admin__area-link">Åbn ranglister →</span></a>
         </div>
     </div>
 </div>
 
 @code {
+    private void LogOut()
+    {
+        Session.LogOut();
+        Navigation.NavigateTo("/admin/login");
+    }
+
     protected override void OnInitialized()
     {
         if (!Session.IsLoggedIn)

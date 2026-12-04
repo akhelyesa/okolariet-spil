@@ -1,0 +1,59 @@
+@page "/leaderboard"
+@page "/ranglister"
+@using OttoOdder.Web.ApiClients
+@inject ContentApiClient ContentApi
+<PageTitle>Ugens ranglister – GenbrugsByen</PageTitle>
+<main class="leaderboard-page leaderboard-directory">
+<AmbientBackdrop />
+<div class="leaderboard-shell">
+    <nav class="guest-nav"><a class="guest-button secondary" href="/">← Tilbage til start</a><span>GENBRUGSBYEN</span></nav>
+    <header class="leaderboard-heading"><p class="guest-kicker">En ny uge. En ny chance.</p><h1>Ugens ranglister ★</h1><p>Vælg en quiz og se ugens top-10. Hver quiz har sin egen rangliste.</p></header>
+    <div class="leaderboard-filters">
+        <label for="ranking-search">Find en quiz<input id="ranking-search" type="search" placeholder="Søg efter titel" @bind="search" @bind:event="oninput" @bind:after="ResetPage" /></label>
+        <label for="ranking-level">Sværhedsgrad<select id="ranking-level" @bind="difficulty" @bind:after="ResetPage"><option value="">Alle niveauer</option><option value="0">Let</option><option value="1">Mellem</option><option value="2">Svær</option></select></label>
+    </div>
+    @if (loading) { <p class="guest-panel" role="status">Henter quizzer…</p> }
+    else if (error is not null) { <section class="guest-panel" role="alert"><p>@error</p><button class="guest-button" @onclick="LoadAsync">Prøv igen</button></section> }
+    else if (Filtered.Count == 0) { <section class="guest-panel"><h2>Ingen quizzer fundet</h2><p>Prøv en anden titel eller et andet niveau.</p></section> }
+    else
+    {
+        <p class="leaderboard-note" role="status">@Filtered.Count quizzer · Side @(page + 1) af @((Filtered.Count + 5) / 6)</p>
+        <div class="ranking-quiz-grid">
+            @foreach (var quiz in Filtered.Skip(page * 6).Take(6))
+            {
+                <a class="ranking-quiz-card" href="@($"/leaderboard/{quiz.Id}")" @key="quiz.Id">
+                    <span class="ranking-level">@Level(quiz.Difficulty)</span><span class="ranking-star" aria-hidden="true">★</span>
+                    <h2>@quiz.Title</h2><span class="ranking-card-action">Se ugens top-10 <span aria-hidden="true">→</span></span>
+                </a>
+            }
+        </div>
+        @if (Filtered.Count > 6)
+        {
+            <nav class="leaderboard-actions" aria-label="Flere ranglister"><button class="guest-button secondary" disabled="@(page == 0)" @onclick="() => page--">← Forrige</button><button class="guest-button secondary" disabled="@((page + 1) * 6 >= Filtered.Count)" @onclick="() => page++">Næste →</button></nav>
+        }
+    }
+    <p class="leaderboard-note">Ranglisterne starter forfra hver mandag kl. 00 dansk tid. Her vises quizzer, der er åbne for gæster.</p>
+</div>
+</main>
+@code {
+    private List<QuizListItemDto> quizzes = [];
+    private string search = "", difficulty = "";
+    private string? error;
+    private bool loading;
+    private int page;
+    private List<QuizListItemDto> Filtered => quizzes.Where(q => q.IsActive
+        && q.Title.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)
+        && (difficulty.Length == 0 || q.Difficulty.ToString() == difficulty))
+        .OrderBy(q => q.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(q => q.Id).ToList();
+    private static string Level(int value) => value switch { 0 => "Let", 1 => "Mellem", 2 => "Svær", _ => "Quiz" };
+    private void ResetPage() => page = 0;
+    protected override Task OnInitializedAsync() => LoadAsync();
+    private async Task LoadAsync()
+    {
+        loading = true; error = null;
+        try { quizzes = await ContentApi.GetAllAsync(); }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        { error = "Quizzerne kunne ikke hentes. Prøv igen om lidt."; }
+        finally { loading = false; }
+    }
+}

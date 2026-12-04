@@ -30,7 +30,10 @@ public class QuizPlayService
         return session.Id;
     }
 
-    public async Task<Question?> GetNextQuestionAsync(Guid sessionId)
+    public async Task<Question?> GetNextQuestionAsync(Guid sessionId) =>
+        (await GetNextQuestionProgressAsync(sessionId)).Question;
+
+    public async Task<QuizQuestionProgress> GetNextQuestionProgressAsync(Guid sessionId)
     {
         var session = await _sessions.GetAsync(sessionId);
         if (session is null)
@@ -44,7 +47,11 @@ public class QuizPlayService
             throw new InvalidOperationException($"Quiz {session.QuizId} findes ikke");
         }
 
-        return quiz.Questions.FirstOrDefault(q => !session.SelectedAnswers.Any(a => a.QuestionId == q.Id));
+        var answeredIds = session.SelectedAnswers.Select(a => a.QuestionId).ToHashSet();
+        var answeredCount = quiz.Questions.Count(q => answeredIds.Contains(q.Id));
+        var question = quiz.Questions.FirstOrDefault(q => !answeredIds.Contains(q.Id));
+        return new QuizQuestionProgress(question, quiz.Questions.Count, answeredCount);
+
     }
 
     public async Task<QuestionFeedback> SelectAnswerAsync(Guid sessionId, Guid questionId, Guid answerId)
@@ -94,6 +101,7 @@ public class QuizPlayService
         {
             await _events.PublishAsync(new QuizCompletedEvent
             {
+                SessionId = session.Id,
                 QuizId = session.QuizId,
                 CorrectCount = score.CorrectCount,
                 TotalQuestions = score.TotalQuestions,
@@ -110,3 +118,4 @@ public class QuizPlayService
         return score;
     }
 }
+public record QuizQuestionProgress(Question? Question, int TotalQuestions, int AnsweredCount);

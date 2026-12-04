@@ -1,4 +1,4 @@
-﻿@page "/admin/infopages"
+@page "/admin/infopages"
 
 @using OttoOdder.Web.ApiClients
 @using OttoOdder.Web.Models
@@ -11,14 +11,12 @@
 
 <div class="admin">
     <div class="admin__wrap">
-        <a class="admin-back" href="/admin">← Tilbage til Quizzer og Infosider</a>
-
-        <header class="admin-page__header">
-            <div>
-                <h1 class="admin__title">Administrer infosider</h1>
-                <p class="admin-page__lead">Infosider er de sider, hvor gæsten læser tekst og ser billeder. En side kan også have en knap til en quiz.</p>
-            </div>
-            <a class="admin__btn" href="/admin/infopages/new">+ Opret infoside</a>
+        <header class="admin__header">
+            <h1 class="admin__title">Administrer infosider</h1>
+            <nav class="admin__actions" aria-label="Administration">
+                <a class="admin__btn admin__btn--secondary" href="/admin">Administration</a>
+                <a class="admin__btn" href="/admin/infopages/new">Opret infoside</a>
+            </nav>
         </header>
 
         <div class="admin__search">

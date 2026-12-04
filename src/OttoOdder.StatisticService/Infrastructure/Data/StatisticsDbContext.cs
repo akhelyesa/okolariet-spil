@@ -17,6 +17,10 @@ public class StatisticsDbContext : DbContext
         modelBuilder.Entity<QuizResult>()
             .Property(r => r.Id)
             .ValueGeneratedNever();
+        
+        modelBuilder.Entity<QuizResult>()
+            .Property(r => r.Nickname)
+            .HasMaxLength(50);
 
         modelBuilder.Entity<QuizResult>()
             .HasIndex(r => new { r.QuizId, r.CompletedAt });
