@@ -1,4 +1,4 @@
-﻿@page "/admin/infopages/new"
+@page "/admin/infopages/new"
 @page "/admin/infopages/{Id:guid}/edit"
 
 @using OttoOdder.Web.ApiClients
@@ -11,7 +11,7 @@
 <PageTitle>@(Id.HasValue ? "Rediger infoside" : "Opret infoside")</PageTitle>
 
 <div class="admin">
-    <div class="admin__wrap">
+    <div class="admin__wrap admin__wrap--editor">
         <header class="admin__header">
             <h1 class="admin__title">@(Id.HasValue ? "Rediger infoside" : "Opret infoside")</h1>
             <a class="admin__btn admin__btn--secondary" href="/admin/infopages">Tilbage til oversigten</a>
@@ -28,27 +28,29 @@
         }
         else if (_page is not null)
         {
+            <div class="admin-editor">
             <EditForm Model="_page" OnSubmit="SaveAsync" FormName="InfoPageEditor" class="admin-form">
                 <fieldset disabled="@_isSaving">
                     <label>
                         Titel
-                        <InputText @bind-Value="_page.Title" />
+                        <input @bind="_page.Title" @bind:event="oninput" maxlength="150" required placeholder="Fx Giv dine ting et nyt liv" />
+                        <span class="admin-form__hint">@_page.Title.Length / 150 tegn</span>
                     </label>
 
                     <label>
                         Tekst
-                        <InputTextArea @bind-Value="_page.Text" />
+                        <textarea @bind="_page.Text" @bind:event="oninput" rows="8" placeholder="Skriv det, gæsten skal lære. Del gerne teksten op i korte afsnit."></textarea>
                     </label>
 
                     <label>
                         Billedlink
-                        <InputText @bind-Value="_page.ImageUrl" />
+                        <input type="url" @bind="_page.ImageUrl" @bind:event="oninput" placeholder="https://…" />
                         <span class="admin-form__hint">http- eller https-link. Kan stå tomt.</span>
                     </label>
 
                     <label>
                         Knaptekst
-                        <InputText @bind-Value="_page.ButtonText" />
+                        <input @bind="_page.ButtonText" @bind:event="oninput" placeholder="Fx Prøv quizzen" />
                         <span class="admin-form__hint">Teksten på quiz-knappen. Tom betyder ingen knap.</span>
                     </label>
 
@@ -68,6 +70,27 @@
                     </button>
                 </fieldset>
             </EditForm>
+            <aside class="admin-preview" aria-labelledby="preview-title">
+                <div class="admin-preview__heading">
+                    <h2 id="preview-title">Forhåndsvisning</h2>
+                    <span class="admin__badge">Opdateres mens du skriver</span>
+                </div>
+                <p class="admin-form__hint">Ændringer vises først for gæster, når du gemmer. Layoutet tilpasses gæstens skærm.</p>
+                <article class="admin-preview__page">
+                    @if (PreviewImageUrl is string imageUrl)
+                    {
+                        <img @key="imageUrl" src="@imageUrl" alt="Infosidens billede" />
+                    }
+                    <span class="admin__eyebrow">Lær mere</span>
+                    <h3>@(string.IsNullOrWhiteSpace(_page.Title) ? "Din overskrift" : _page.Title)</h3>
+                    <p class="admin-preview__text">@(string.IsNullOrWhiteSpace(_page.Text) ? "Her vises din tekst, mens du skriver." : _page.Text)</p>
+                    @if (!string.IsNullOrWhiteSpace(_page.ButtonText) && Guid.TryParse(_selectedQuizId, out _))
+                    {
+                        <span class="admin-preview__button">@_page.ButtonText →</span>
+                    }
+                </article>
+            </aside>
+            </div>
         }
     </div>
 </div>
@@ -82,6 +105,12 @@
     private string? _error;
     private bool _isLoading = true;
     private bool _isSaving;
+
+    private string? PreviewImageUrl =>
+        Uri.TryCreate(_page?.ImageUrl, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            ? uri.AbsoluteUri
+            : null;
 
     protected override async Task OnParametersSetAsync()
     {

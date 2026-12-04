@@ -1,4 +1,4 @@
-﻿@page "/admin/infopages"
+@page "/admin/infopages"
 
 @using OttoOdder.Web.ApiClients
 @using OttoOdder.Web.Models
@@ -13,7 +13,10 @@
     <div class="admin__wrap">
         <header class="admin__header">
             <h1 class="admin__title">Administrer infosider</h1>
-            <a class="admin__btn" href="/admin/infopages/new">Opret infoside</a>
+            <nav class="admin__actions" aria-label="Administration">
+                <a class="admin__btn admin__btn--secondary" href="/admin">Administration</a>
+                <a class="admin__btn" href="/admin/infopages/new">Opret infoside</a>
+            </nav>
         </header>
 
         <div class="admin__search">

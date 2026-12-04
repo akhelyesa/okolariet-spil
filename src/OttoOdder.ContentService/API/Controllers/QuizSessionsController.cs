@@ -34,7 +34,8 @@ public class QuizSessionsController : ControllerBase
     {
         try
         {
-            var question = await _play.GetNextQuestionAsync(sessionId);
+            var progress = await _play.GetNextQuestionProgressAsync(sessionId);
+            var question = progress.Question;
             if (question is null)
             {
                 return NoContent();
@@ -44,7 +45,7 @@ public class QuizSessionsController : ControllerBase
                 .Select(a => new PlayAnswerDto(a.Id, a.Text))
                 .ToList();
 
-            return Ok(new PlayQuestionDto(question.Id, question.Text, answers));
+            return Ok(new PlayQuestionDto(question.Id, question.Text, answers, progress.TotalQuestions, progress.AnsweredCount + 1));
         }
         catch (InvalidOperationException ex)
         {

@@ -3,6 +3,7 @@
 <PageTitle>Affaldshierarkiet – GenbrugsByen</PageTitle>
 
 <main class="hierarchy-page">
+    <AmbientBackdrop />
     <div class="hierarchy-shell">
         <header class="hierarchy-nav">
             <div class="nav-controls">
@@ -58,7 +59,7 @@
                     <p class="pyramid-note">Øverst bevarer vi mest muligt. Nederst er den sidste løsning.</p>
                 </section>
 
-                <section id="hierarchy-detail" class="detail-card" aria-live="polite" aria-atomic="true">
+                <section @key="_selectedLevel" id="hierarchy-detail" class="detail-card" aria-live="polite" aria-atomic="true">
                     <span class="detail-badge">Trin @(_selectedLevel + 1) af 5</span>
                     <h2>@SelectedLevel.Title</h2>
 

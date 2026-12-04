@@ -1,4 +1,4 @@
-﻿.info-page {
+.info-page {
     min-height: 100dvh;
     background: #c5d4e6;
     color: #1f3a2d;
@@ -276,3 +276,20 @@
         animation-duration: 2s;
     }
 }
+
+/* Equal-sized cards: content always comes from InfoPages. */
+.info-page { background:#e1e6d7; color:#253c30; }
+.info-shell { width:min(100%,1300px); }
+.info-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.info-choice { height:290px; min-height:290px; overflow:hidden; padding:28px; }
+.info-choice h2 { font-size:28px; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.info-choice p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.info-choice-action { margin-top:auto; font-size:18px; font-weight:750; }
+.info-choice-cream { background:#f6f3e3; }.info-choice-yellow { background:#e6e0a9; }.info-choice-green { background:#bed3a2; }.info-choice-sand { background:#dfc8a7; }
+.info-home,.info-back { min-height:60px; }.info-card { background:#f6f3e3; }
+.info-choice:active { transform:scale(.97); }
+.info-card { animation:info-enter .25s ease-out; }
+@keyframes info-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+@media(max-width:1000px) { .info-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:650px) { .info-choices { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }

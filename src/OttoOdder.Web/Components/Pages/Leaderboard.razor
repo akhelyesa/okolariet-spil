@@ -1,0 +1,79 @@
+@page "/leaderboard/{QuizId:guid}"
+@implements IDisposable
+@using OttoOdder.Web.ApiClients
+@inject StatisticsApiClient StatisticsApi
+@inject ContentApiClient ContentApi
+
+<PageTitle>Ugens top-10 – GenbrugsByen</PageTitle>
+<main class="leaderboard-page">
+    <AmbientBackdrop />
+<div class="leaderboard-shell">
+    <nav class="guest-nav"><a class="guest-button secondary" href="/leaderboard">← Alle ranglister</a><span>GENBRUGSBYEN</span></nav>
+    <header class="leaderboard-heading"><p class="guest-kicker">Små valg. Store resultater.</p><h1>Ugens top-10 ★</h1><h2 class="leaderboard-quiz-title">@quizTitle</h2><p>De bedste resultater på denne quiz. Ny rangliste hver mandag kl. 00 dansk tid.</p></header>
+    @if (error is not null) { <p role="alert" class="guest-error">@error</p> }
+    @if (loading && entries.Count == 0) { <p role="status">Henter ugens resultater…</p> }
+    else if (entries.Count == 0 && error is null)
+    {
+        <section class="guest-panel"><h2>En ny chance for førstepladsen</h2><p>Der er ingen resultater på ranglisten endnu. Et netop afsluttet spil kan være på vej.</p></section>
+    }
+    else if (entries.Count > 0)
+    {
+        <ol class="leaderboard-list" aria-label="Ugens placeringer">
+            @foreach (var entry in entries)
+            {
+                <li style="--place:@entry.Position"><span class="leaderboard-position">@entry.Position</span><strong>@entry.Nickname</strong><span class="leaderboard-percent">@entry.Percent %</span></li>
+            }
+        </ol>
+    }
+    <footer class="leaderboard-actions"><button class="guest-button secondary" disabled="@loading" @onclick="LoadAsync">@(loading ? "Opdaterer…" : "Opdater ranglisten")</button><a class="guest-button" href="/quizzer">Prøv en ny quiz →</a></footer>
+    <p class="leaderboard-note">Ved samme procent kommer den tidligste gennemførelse først. Ranglisten opdateres automatisk.</p>
+</div>
+</main>
+
+@code {
+    [Parameter] public Guid QuizId { get; set; }
+    private List<LeaderboardEntryDto> entries = [];
+    private bool loading;
+    private string? error;
+    private string quizTitle = "Quizrangliste";
+    private int requestVersion;
+    private readonly CancellationTokenSource lifetime = new();
+    protected override async Task OnParametersSetAsync()
+    {
+        entries = []; quizTitle = "Quizrangliste";
+        var id = QuizId;
+        await LoadAsync();
+        try
+        {
+            var quizzes = await ContentApi.GetAllAsync();
+            if (id == QuizId) quizTitle = quizzes.FirstOrDefault(q => q.Id == id)?.Title ?? "Quizrangliste";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException) { }
+    }
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) _ = RefreshAsync();
+        return Task.CompletedTask;
+    }
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+            while (await timer.WaitForNextTickAsync(lifetime.Token))
+                await InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+    private async Task LoadAsync()
+    {
+        var version = ++requestVersion;
+        var id = QuizId;
+        loading = true;
+        error = null;
+        try { var result = await StatisticsApi.GetLeaderboardAsync(id); if (version == requestVersion && !lifetime.IsCancellationRequested) entries = result; }
+        catch (Exception) { if (version == requestVersion) error = "Ranglisten kunne ikke opdateres. Prøv igen om lidt."; }
+        finally { if (version == requestVersion) loading = false; }
+    }
+    public void Dispose() { lifetime.Cancel(); lifetime.Dispose(); }
+}

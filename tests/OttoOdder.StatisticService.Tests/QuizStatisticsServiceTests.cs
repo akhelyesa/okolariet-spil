@@ -9,6 +9,68 @@ namespace OttoOdder.StatisticService.Tests;
 public class QuizStatisticsServiceTests
 {
     [Fact]
+    public async Task Leaderboard_UsesScoreThenCompletionTime_AndLimitsToTen()
+    {
+        var repo = new FakeQuizResultRepository();
+        var service = new QuizStatisticsService(repo, new ScoreCalculator());
+        var quizId = Guid.NewGuid();
+        var start = CurrentWeekStartUtc();
+        for (var i = 0; i < 12; i++)
+            repo.Items.Add(new QuizResult(quizId, 8, 10, 80, start.AddMinutes(i))
+                { SessionId = Guid.NewGuid() });
+        var winner = new QuizResult(quizId, 10, 10, 100, start.AddHours(1))
+            { SessionId = Guid.NewGuid() };
+        repo.Items.Add(winner);
+
+        var top = await service.GetWeeklyTopTenAsync(quizId);
+
+        Assert.Equal(10, top.Count);
+        Assert.Equal(winner.Id, top[0].Id);
+        Assert.Equal(repo.Items[0].Id, top[1].Id);
+        Assert.Equal(13, await service.GetWeeklyRankAsync(quizId, repo.Items[11].SessionId!.Value));
+    }
+
+    [Fact]
+    public async Task Leaderboard_ExcludesPreviousWeekOtherQuizAndLegacyResults()
+    {
+        var repo = new FakeQuizResultRepository();
+        var service = new QuizStatisticsService(repo, new ScoreCalculator());
+        var quizId = Guid.NewGuid();
+        var start = CurrentWeekStartUtc();
+        repo.Items.Add(new QuizResult(quizId, 1, 1, 100, start.AddTicks(-1)) { SessionId = Guid.NewGuid() });
+        repo.Items.Add(new QuizResult(Guid.NewGuid(), 1, 1, 100, start) { SessionId = Guid.NewGuid() });
+        repo.Items.Add(new QuizResult(quizId, 1, 1, 100, start));
+        var current = new QuizResult(quizId, 1, 1, 100, start) { SessionId = Guid.NewGuid() };
+        repo.Items.Add(current);
+
+        var top = await service.GetWeeklyTopTenAsync(quizId);
+        Assert.Single(top);
+        Assert.Equal(current.Id, top[0].Id);
+        Assert.Equal(4, repo.Items.Count); // Historical results are retained.
+    }
+
+    [Fact]
+    public async Task SaveNickname_UpdatesExistingResult_AndRejectsWhitespace()
+    {
+        var repo = new FakeQuizResultRepository();
+        var service = new QuizStatisticsService(repo, new ScoreCalculator());
+        var result = new QuizResult(Guid.NewGuid(), 1, 1, 100, DateTime.UtcNow) { SessionId = Guid.NewGuid() };
+        repo.Items.Add(result);
+        Assert.True(await service.SaveNicknameAsync(result.QuizId, result.SessionId.Value, "  Otto  "));
+        Assert.Equal("Otto", result.Nickname);
+        Assert.Single(repo.Items);
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SaveNicknameAsync(result.QuizId, result.SessionId.Value, "   "));
+    }
+
+    private static DateTime CurrentWeekStartUtc()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Copenhagen");
+        var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone);
+        var monday = DateTime.SpecifyKind(local.Date.AddDays(-(((int)local.DayOfWeek + 6) % 7)), DateTimeKind.Unspecified);
+        return TimeZoneInfo.ConvertTimeToUtc(monday, zone);
+    }
+
+    [Fact]
     public async Task HandleThenGetWeekly_SameQuizLast7Days_Returns60()
     {
         var repo = new FakeQuizResultRepository();
@@ -74,6 +136,17 @@ public class QuizStatisticsServiceTests
 
     private class FakeQuizResultRepository : IQuizResultRepository
     {
+        public Task<bool> SaveNicknameAsync(Guid quizId, Guid sessionId, string nickname)
+        {
+            lock (_gate)
+            {
+                var result = Items.SingleOrDefault(r => r.QuizId == quizId && r.SessionId == sessionId);
+                if (result is null) return Task.FromResult(false);
+                result.Nickname = nickname;
+                return Task.FromResult(true);
+            }
+        }
+
         private readonly object _gate = new();
         public List<QuizResult> Items { get; set; } = new();
 

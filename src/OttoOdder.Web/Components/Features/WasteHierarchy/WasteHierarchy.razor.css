@@ -204,3 +204,16 @@ h2:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
     .pyramid-step { transition: none; }
 }
+
+/* Matching the green exhibition and its five clear steps. */
+.hierarchy-page { background:#c8d9d5 url('/images/green-landscape.svg') center bottom/cover fixed no-repeat; }
+.hierarchy-shell { max-width:1440px; }
+.pyramid-card,.detail-card,.challenge-card,.finish-card { background:#f6f3e3; border:0; box-shadow:none; border-radius:28px; }
+.pyramid-step { background:#d8e3c6; color:#253c30; }
+.pyramid-step.selected { background:#253c30; color:#f6f3e3; box-shadow:none; }
+.pyramid-step:active { transform:scale(.98); }
+.example-box { background:#d8e3c6; }
+.home-link,.restart-action,.primary-action,.secondary-action { border-radius:999px; }
+.detail-card { animation:hierarchy-enter .25s ease-out; }
+@keyframes hierarchy-enter { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }

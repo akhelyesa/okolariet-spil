@@ -1,36 +1,19 @@
 @page "/"
 @rendermode InteractiveServer
-@using OttoOdder.Web.Services
-@inject AdminSession Session
 
 <PageTitle>GenbrugsByen</PageTitle>
-
-<div class="start-screen">
-    <div class="stage">
-        <img class="baggrund" src="images/baggrund.png" alt="" />
-        <img class="odder" src="images/odder.png" alt="Otto Odder" />
-
-        <h1 class="titel">Velkommen til<br />GenbrugsByen</h1>
-        <p class="under">Tryk på et kort for at komme i gang</p>
-
-        <a class="quiz-entry" href="/quizzer">
-            <span class="quiz-entry-icon" aria-hidden="true">?</span>
-            <span class="quiz-entry-copy"><strong>Spil med Otto</strong><span>Vælg et niveau, og find din quiz</span></span>
-            <span class="quiz-entry-arrow" aria-hidden="true">→</span>
-        </a>
-        <a class="hierarchy-link" href="/affaldshierarki">
-            <span class="hierarchy-link-icon" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-            <span class="hierarchy-link-copy"><strong>Affaldshierarkiet</strong><span>Giv ting og materialer nyt liv</span></span>
-            <span class="hierarchy-link-arrow" aria-hidden="true">→</span>
-        </a>
-
-        <a class="hierarchy-link info-link" href="/info">
-         <span class="hierarchy-link-copy"><strong>Info</strong><span>Læs mere, og gå videre til quizzen</span></span>
-          <span class="hierarchy-link-arrow" aria-hidden="true">→</span>
-</a>
-        <a class="admin-login"
-         href="@(Session.IsLoggedIn ? "/admin/quizzes" : "/admin/login")">
-         @(Session.IsLoggedIn ? "Administration" : "Administratorlogin")
-</a>
+<main class="welcome-page">
+    <AmbientBackdrop />
+    <div class="welcome-content">
+        <div class="otto-medallion"><img src="/images/odder.png" alt="Otto Odder byder velkommen" /></div>
+        <p class="guest-kicker">Gå på opdagelse med Otto</p>
+        <h1>Velkommen til GenbrugsByen</h1>
+        <p>Lær noget nyt. Prøv en quiz. Giv tingene en chance mere.</p>
+        <nav class="welcome-choices" aria-label="Vælg aktivitet">
+            <a href="/info">Lær mere <span>Opdag byens emner →</span></a>
+            <a href="/quizzer">Quiz <span>Spil med Otto →</span></a>
+            <a href="/affaldshierarki">Affaldshierarkiet <span>Giv tingene nyt liv →</span></a>
+        </nav>
+        <a class="welcome-ranking-link" href="/leaderboard"><span aria-hidden="true">★</span> Se ugens ranglister <span aria-hidden="true">→</span></a>
     </div>
-</div>
+</main>
