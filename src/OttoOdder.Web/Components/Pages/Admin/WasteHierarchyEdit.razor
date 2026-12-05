@@ -1,0 +1,196 @@
+﻿@page "/admin/affaldshierarki/new"
+@page "/admin/affaldshierarki/{Id:guid}/edit"
+
+@using OttoOdder.Web.ApiClients
+@using OttoOdder.Web.Models
+@using OttoOdder.Web.Services
+@inject AdminSession Session
+@inject ContentApiClient ContentApi
+@inject NavigationManager Navigation
+
+<PageTitle>@(Id.HasValue ? "Rediger affaldshierarki" : "Opret affaldshierarki")</PageTitle>
+
+<div class="admin">
+    <div class="admin__wrap">
+        <header class="admin__header">
+            <h1 class="admin__title">@(Id.HasValue ? "Rediger affaldshierarki" : "Opret affaldshierarki")</h1>
+            <a class="admin__btn admin__btn--secondary" href="/admin/affaldshierarki">Tilbage til oversigten</a>
+        </header>
+
+        @if (_error is not null)
+        {
+            <p class="admin__alert" role="alert">@_error</p>
+        }
+
+        @if (_isLoading)
+        {
+            <p class="admin__message">Henter affaldshierarkiet...</p>
+        }
+        else if (_hierarchy is not null)
+        {
+            <EditForm Model="_hierarchy" OnSubmit="SaveAsync" FormName="WasteHierarchyEditor" class="admin-form">
+                <fieldset disabled="@_isSaving">
+                    <label>
+                        Titel
+                        <InputText @bind-Value="_hierarchy.Title" maxlength="150" />
+                    </label>
+
+                    <label>
+                        Tekst
+                        <InputTextArea @bind-Value="_hierarchy.IntroText" />
+                    </label>
+
+                    @for (var index = 0; index < _hierarchy.Levels.Count; index++)
+                    {
+                        var level = _hierarchy.Levels[index];
+                        <div @key="level">
+                            <h2>Trin @(index + 1)</h2>
+
+                            <label>
+                                Titel
+                                <InputText @bind-Value="level.Title" maxlength="150" />
+                            </label>
+
+                            <label>
+                                Tekst i bjælken
+                                <InputText @bind-Value="level.SubTitleText" maxlength="150" />
+                            </label>
+
+                            <label>
+                                Tekst
+                                <InputTextArea @bind-Value="level.Text" />
+                            </label>
+
+                            <label>
+                                Eksempel
+                                <InputTextArea @bind-Value="level.Example" />
+                            </label>
+
+                            <button class="admin__btn admin__btn--secondary" type="button"
+                                    disabled="@(_hierarchy.Levels.Count <= 1)"
+                                    @onclick="() => _hierarchy.Levels.Remove(level)">
+                                Fjern trin
+                            </button>
+                        </div>
+                    }
+
+                    <button class="admin__btn admin__btn--secondary" type="button"
+                            disabled="@(_hierarchy.Levels.Count >= 5)"
+                            @onclick="AddLevel">
+                        Tilføj trin
+                    </button>
+
+                    <button class="admin__btn" type="submit">
+                        @(_isSaving ? "Gemmer..." : "Gem")
+                    </button>
+                </fieldset>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    private WasteHierarchyFormModel? _hierarchy;
+    private string? _error;
+    private bool _isLoading = true;
+    private bool _isSaving;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Session.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/admin/login");
+            return;
+        }
+
+        _isLoading = true;
+        _error = null;
+        _hierarchy = null;
+
+        try
+        {
+            if (Id is Guid hierarchyId)
+            {
+                _hierarchy = await ContentApi.GetWasteHierarchyAsync(hierarchyId);
+
+                if (_hierarchy is null)
+                {
+                    _error = "Affaldshierarkiet findes ikke.";
+                }
+            }
+            else
+            {
+                _hierarchy = new WasteHierarchyFormModel
+                {
+                    Levels = [new WasteHierarchyLevelFormModel()]
+                };
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Affaldshierarkiet kunne ikke hentes.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at hente affaldshierarkiet.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void AddLevel()
+    {
+        if (_hierarchy is null || _hierarchy.Levels.Count >= 5)
+        {
+            return;
+        }
+
+        _hierarchy.Levels.Add(new WasteHierarchyLevelFormModel());
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_hierarchy is null || _isSaving)
+        {
+            return;
+        }
+
+        _isSaving = true;
+        _error = null;
+
+        try
+        {
+            if (Id is Guid hierarchyId)
+            {
+                await ContentApi.UpdateWasteHierarchyAsync(hierarchyId, _hierarchy);
+            }
+            else
+            {
+                await ContentApi.CreateWasteHierarchyAsync(_hierarchy);
+            }
+
+            Navigation.NavigateTo("/admin/affaldshierarki");
+        }
+        catch (ArgumentException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Teksterne kunne ikke gemmes. Prøv igen.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at gemme teksterne.";
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+}

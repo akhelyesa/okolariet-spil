@@ -17,6 +17,9 @@ public class ContentDbContext : DbContext
     public DbSet<QuizAnswer> QuizAnswers => Set<QuizAnswer>();
     public DbSet<QuizSession> QuizSessions => Set<QuizSession>();
 
+    public DbSet<WasteHierarchy> WasteHierarchies => Set<WasteHierarchy>();
+    public DbSet<WasteHierarchyLevel> WasteHierarchyLevels => Set<WasteHierarchyLevel>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Quiz>()
@@ -37,6 +40,20 @@ public class ContentDbContext : DbContext
 
         modelBuilder.Entity<InfoPage>()
         .Property(i => i.Id)
+        .ValueGeneratedNever();
+
+        modelBuilder.Entity<WasteHierarchy>()
+        .Property(hierarchy => hierarchy.Id)
+        .ValueGeneratedNever();
+
+        modelBuilder.Entity<WasteHierarchy>()
+        .HasMany(hierarchy => hierarchy.Levels)
+        .WithOne()
+        .HasForeignKey(level => level.WasteHierarchyId)
+         .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<WasteHierarchyLevel>()
+        .Property(level => level.Id)
         .ValueGeneratedNever();
 
         modelBuilder.Entity<QuizAnswer>()
