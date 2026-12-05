@@ -107,52 +107,95 @@ public async Task UpdateQuizAsync(Guid id, QuizFormModel quiz)
     await CheckResponseAsync(response);
     }
 
-public async Task<List<InfoPageSummaryDto>> GetAllInfoPagesAsync()
-{
-    SetAdminToken();
-    var pages = await _http.GetFromJsonAsync<List<InfoPageSummaryDto>>(
-        "api/admin/infopages");
-    return pages ?? [];
-}
-  
-public async Task<InfoPageFormModel?> GetInfoPageAsync(Guid id)
-{
-    SetAdminToken();
-    using var response = await _http.GetAsync($"api/admin/infopages/{id}");
-    if (response.StatusCode == HttpStatusCode.NotFound)
+    public async Task<List<InfoPageSummaryDto>> GetAllInfoPagesAsync()
     {
-        return null;
+        SetAdminToken();
+        var pages = await _http.GetFromJsonAsync<List<InfoPageSummaryDto>>(
+            "api/admin/infopages");
+        return pages ?? [];
     }
-    response.EnsureSuccessStatusCode();
-    return await response.Content.ReadFromJsonAsync<InfoPageFormModel>();
-}
   
-public async Task CreateInfoPageAsync(InfoPageFormModel page)
-{
-    SetAdminToken();
-    using var response = await _http.PostAsJsonAsync("api/admin/infopages", page);
-    await CheckResponseAsync(response);
-}
+    public async Task<InfoPageFormModel?> GetInfoPageAsync(Guid id)
+    {
+        SetAdminToken();
+        using var response = await _http.GetAsync($"api/admin/infopages/{id}");
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<InfoPageFormModel>();
+    }
   
-public async Task UpdateInfoPageAsync(Guid id, InfoPageFormModel page)
-{
-    SetAdminToken();
-    using var response = await _http.PutAsJsonAsync($"api/admin/infopages/{id}", page);
-    await CheckResponseAsync(response);
-}
+    public async Task CreateInfoPageAsync(InfoPageFormModel page)
+    {
+        SetAdminToken();
+        using var response = await _http.PostAsJsonAsync("api/admin/infopages", page);
+        await CheckResponseAsync(response);
+    }
   
-public async Task DeleteInfoPageAsync(Guid id)
-{
-    SetAdminToken();
-    using var response = await _http.DeleteAsync($"api/admin/infopages/{id}");
-    await CheckResponseAsync(response);
-}
+    public async Task UpdateInfoPageAsync(Guid id, InfoPageFormModel page)
+    {
+        SetAdminToken();
+        using var response = await _http.PutAsJsonAsync($"api/admin/infopages/{id}", page);
+        await CheckResponseAsync(response);
+    }
   
-public async Task<List<InfoPageFormModel>> GetPublicInfoPagesAsync()
-{
-    var pages = await _http.GetFromJsonAsync<List<InfoPageFormModel>>("api/infopages");
-    return pages ?? [];
-}
+    public async Task DeleteInfoPageAsync(Guid id)
+    {
+        SetAdminToken();
+        using var response = await _http.DeleteAsync($"api/admin/infopages/{id}");
+        await CheckResponseAsync(response);
+    }
+  
+    public async Task<List<InfoPageFormModel>> GetPublicInfoPagesAsync()
+    {
+        var pages = await _http.GetFromJsonAsync<List<InfoPageFormModel>>("api/infopages");
+        return pages ?? [];
+    }
+
+    public async Task<List<WasteHierarchySummaryDto>> GetAllWasteHierarchiesAsync()
+    {
+        SetAdminToken();
+        var pages = await _http.GetFromJsonAsync<List<WasteHierarchySummaryDto>>(
+            "api/admin/waste-hierarchy");
+        return pages ?? [];
+    }
+
+    public async Task<WasteHierarchyFormModel?> GetWasteHierarchyAsync(Guid id)
+    {
+        SetAdminToken();
+        using var response = await _http.GetAsync($"api/admin/waste-hierarchy/{id}");
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<WasteHierarchyFormModel>();
+    }
+
+    public async Task CreateWasteHierarchyAsync(WasteHierarchyFormModel hierarchy)
+    {
+        SetAdminToken();
+        using var response = await _http.PostAsJsonAsync("api/admin/waste-hierarchy", hierarchy);
+        await CheckResponseAsync(response);
+    }
+
+    public async Task UpdateWasteHierarchyAsync(Guid id, WasteHierarchyFormModel hierarchy)
+    {
+        SetAdminToken();
+        using var response = await _http.PutAsJsonAsync(
+            $"api/admin/waste-hierarchy/{id}",
+            hierarchy);
+        await CheckResponseAsync(response);
+    }
+
+    public async Task<List<WasteHierarchyFormModel>> GetPublicWasteHierarchiesAsync()
+    {
+        var pages = await _http.GetFromJsonAsync<List<WasteHierarchyFormModel>>("api/waste-hierarchy");
+        return pages ?? [];
+    }
   
 public async Task DeleteQuizAsync(Guid id)
 {

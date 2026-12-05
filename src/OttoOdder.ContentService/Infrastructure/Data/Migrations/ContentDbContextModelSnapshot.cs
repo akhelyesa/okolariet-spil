@@ -178,6 +178,58 @@ namespace OttoOdder.ContentService.Infrastructure.Data.Migrations
                     b.ToTable("QuizSessions");
                 });
 
+            modelBuilder.Entity("OttoOdder.ContentService.Domain.WasteHierarchy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("IntroText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WasteHierarchies");
+                });
+
+            modelBuilder.Entity("OttoOdder.ContentService.Domain.WasteHierarchyLevel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Example")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("StepNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SubTitleText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("WasteHierarchyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WasteHierarchyId");
+
+                    b.ToTable("WasteHierarchyLevels");
+                });
+
             modelBuilder.Entity("OttoOdder.ContentService.Domain.Answer", b =>
                 {
                     b.HasOne("OttoOdder.ContentService.Domain.Question", null)
@@ -226,6 +278,15 @@ namespace OttoOdder.ContentService.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OttoOdder.ContentService.Domain.WasteHierarchyLevel", b =>
+                {
+                    b.HasOne("OttoOdder.ContentService.Domain.WasteHierarchy", null)
+                        .WithMany("Levels")
+                        .HasForeignKey("WasteHierarchyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("OttoOdder.ContentService.Domain.Question", b =>
                 {
                     b.Navigation("Answers");
@@ -239,6 +300,11 @@ namespace OttoOdder.ContentService.Infrastructure.Data.Migrations
             modelBuilder.Entity("OttoOdder.ContentService.Domain.QuizSession", b =>
                 {
                     b.Navigation("SelectedAnswers");
+                });
+
+            modelBuilder.Entity("OttoOdder.ContentService.Domain.WasteHierarchy", b =>
+                {
+                    b.Navigation("Levels");
                 });
 #pragma warning restore 612, 618
         }

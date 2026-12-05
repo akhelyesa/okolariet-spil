@@ -26,6 +26,8 @@ builder.Services.AddSingleton<IQuizSessionRepository, QuizSessionRepository>();
 builder.Services.AddScoped<IInfoPageRepository, InfoPageRepository>();
 builder.Services.AddScoped<QuizPlayService>();
 builder.Services.AddScoped<InfoPageService>();
+builder.Services.AddScoped<IWasteHierarchyRepository, WasteHierarchyRepository>();
+builder.Services.AddScoped<WasteHierarchyService>();
 builder.Services.AddDaprClient();
 builder.Services.AddScoped<IQuizEventPublisher, DaprQuizEventPublisher>();
 

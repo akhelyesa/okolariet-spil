@@ -1,5 +1,9 @@
 @page "/affaldshierarki"
 
+@using OttoOdder.Web.ApiClients
+@using OttoOdder.Web.Models
+@inject ContentApiClient ContentApi
+
 <PageTitle>Affaldshierarkiet – GenbrugsByen</PageTitle>
 
 <main class="hierarchy-page">
@@ -11,64 +15,81 @@
             </div>
         </header>
 
-        <section class="hierarchy-intro" aria-labelledby="hierarchy-title">
-            <div>
-                <p class="eyebrow">Affaldshierarkiet</p>
-                <h1 id="hierarchy-title">Giv tingene en chance mere</h1>
-                <p class="intro-text">Tryk på et trin. Otto viser dig, hvordan vi passer på ressourcerne.</p>
-            </div>
-        </section>
-
-        <div class="explore-grid">
-            <section class="pyramid-card" aria-label="Affaldshierarkiets fem trin">
-                <div class="section-heading">
-                    <span class="section-kicker">Tryk og opdag</span>
-                    <span class="visited-count">@_visited.Count af 5 udforsket</span>
+        @if (_isLoading)
+        {
+            <p class="intro-text">Henter affaldshierarkiet...</p>
+        }
+        else if (_error is not null)
+        {
+            <section class="hierarchy-intro">
+                <div>
+                    <p class="eyebrow">Affaldshierarkiet</p>
+                    <h1 id="hierarchy-title">Siden kunne ikke hentes</h1>
+                    <p class="intro-text">@_error</p>
+                    <button class="primary-action" type="button" @onclick="LoadAsync">Prøv igen</button>
                 </div>
-                <p class="pyramid-caption">Vi starter øverst, når det er muligt</p>
+            </section>
+        }
+        else
+        {
+            <section class="hierarchy-intro" aria-labelledby="hierarchy-title">
+                <div>
+                    <p class="eyebrow">Affaldshierarkiet</p>
+                    <h1 id="hierarchy-title">@_title</h1>
+                    <p class="intro-text">@_introText</p>
+                </div>
+            </section>
 
-                <div class="pyramid">
-                    @for (var i = 0; i < Levels.Length; i++)
-                    {
-                        var index = i;
-                        var level = Levels[index];
-                        <button type="button"
-                                class="pyramid-step level-@index @(_selectedLevel == index ? "selected" : null)"
-                                aria-pressed="@((_selectedLevel == index).ToString().ToLowerInvariant())"
-                                aria-controls="hierarchy-detail"
-                                @onclick="() => SelectLevel(index)">
-                            <span class="step-number">@(index + 1)</span>
-                            <span class="step-copy"><strong>@level.Title</strong><span>@level.ShortDescription</span></span>
-                            <span class="step-mark" aria-hidden="true">@(_selectedLevel == index ? "→" : _visited.Contains(index) ? "✓" : "+")</span>
+            <div class="explore-grid">
+                <section class="pyramid-card" aria-label="Affaldshierarkiets fem trin">
+                    <div class="section-heading">
+                        <span class="section-kicker">Tryk og opdag</span>
+                        <span class="visited-count">@_visited.Count af @Levels.Length udforsket</span>
+                    </div>
+                    <p class="pyramid-caption">Vi starter øverst, når det er muligt</p>
+
+                    <div class="pyramid">
+                        @for (var i = 0; i < Levels.Length; i++)
+                        {
+                            var index = i;
+                            var level = Levels[index];
+                            <button type="button"
+                                    class="pyramid-step level-@index @(_selectedLevel == index ? "selected" : null)"
+                                    aria-pressed="@((_selectedLevel == index).ToString().ToLowerInvariant())"
+                                    aria-controls="hierarchy-detail"
+                                    @onclick="() => SelectLevel(index)">
+                                <span class="step-number">@(index + 1)</span>
+                                <span class="step-copy"><strong>@level.Title</strong><span>@level.SubTitleText</span></span>
+                                <span class="step-mark" aria-hidden="true">@(_selectedLevel == index ? "→" : _visited.Contains(index) ? "✓" : "+")</span>
+                            </button>
+                        }
+                    </div>
+
+                    <p class="pyramid-note">Øverst bevarer vi mest muligt. Nederst er den sidste løsning.</p>
+                </section>
+
+                <section @key="_selectedLevel" id="hierarchy-detail" class="detail-card" aria-live="polite" aria-atomic="true">
+                    <span class="detail-badge">Trin @(_selectedLevel + 1) af @Levels.Length</span>
+                    <h2>@SelectedLevel.Title</h2>
+
+                    <div class="otto-tip">
+                        <img src="/images/odder.png" alt="Otto Odder" />
+                        <div><strong>Otto forklarer</strong><p>@SelectedLevel.Text</p></div>
+                    </div>
+
+                    <div class="example-box">
+                        <span class="section-kicker">Prøv at forestille dig</span>
+                        <p>@SelectedLevel.Example</p>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button class="primary-action" type="button" @onclick="NextLevel">
+                            @(_selectedLevel == Levels.Length - 1 ? "Tilbage til første trin →" : "Udforsk næste trin →")
                         </button>
-                    }
-                </div>
-
-                <p class="pyramid-note">Øverst bevarer vi mest muligt. Nederst er den sidste løsning.</p>
-            </section>
-
-            <section @key="_selectedLevel" id="hierarchy-detail" class="detail-card" aria-live="polite" aria-atomic="true">
-                <span class="detail-badge">Trin @(_selectedLevel + 1) af 5</span>
-                <h2>@SelectedLevel.Title</h2>
-
-                <div class="otto-tip">
-                    <img src="/images/odder.png" alt="Otto Odder" />
-                    <div><strong>Otto forklarer</strong><p>@SelectedLevel.Description</p></div>
-                </div>
-
-                <div class="example-box">
-                    <span class="section-kicker">Prøv at forestille dig</span>
-                    <h3>@SelectedLevel.ExampleTitle</h3>
-                    <p>@SelectedLevel.Example</p>
-                </div>
-
-                <div class="detail-actions">
-                    <button class="primary-action" type="button" @onclick="NextLevel">
-                        @(_selectedLevel == Levels.Length - 1 ? "Tilbage til første trin →" : "Udforsk næste trin →")
-                    </button>
-                </div>
-            </section>
-        </div>
+                    </div>
+                </section>
+            </div>
+        }
 
         <footer class="hierarchy-footer">
             <span>Små valg. Mere liv til ressourcerne.</span>
@@ -80,7 +101,62 @@
 @code {
     private int _selectedLevel;
     private readonly HashSet<int> _visited = [0];
+    private bool _isLoading = true;
+    private string? _error;
+    private string _title = "";
+    private string _introText = "";
+    private HierarchyLevel[] Levels = [];
+
     private HierarchyLevel SelectedLevel => Levels[_selectedLevel];
+
+    private record HierarchyLevel(string Title, string SubTitleText, string Text, string Example);
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _error = null;
+
+        try
+        {
+            var pages = await ContentApi.GetPublicWasteHierarchiesAsync();
+            var content = pages.FirstOrDefault();
+
+            if (content is null || content.Levels.Count == 0)
+            {
+                _error = "Affaldshierarkiet kunne ikke læses. Prøv igen om et øjeblik.";
+                return;
+            }
+
+            _title = content.Title;
+            _introText = content.IntroText;
+            Levels = content.Levels
+                .OrderBy(level => level.StepNumber)
+                .Select(level => new HierarchyLevel(
+                    level.Title,
+                    level.SubTitleText,
+                    level.Text,
+                    level.Example))
+                .ToArray();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Vi kan ikke få forbindelse til affaldshierarkiet lige nu. Prøv igen om et øjeblik.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at hente siden. Prøv igen.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            _error = "Affaldshierarkiet kunne ikke læses. Prøv igen om et øjeblik.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
 
     private void SelectLevel(int index)
     {
@@ -89,32 +165,4 @@
     }
 
     private void NextLevel() => SelectLevel((_selectedLevel + 1) % Levels.Length);
-
-    private record HierarchyLevel(string Title, string ShortDescription, string Description,
-        string ExampleTitle, string Example, string Tip);
-
-    private static readonly HierarchyLevel[] Levels =
-    [
-        new("Forebyggelse", "Undgå, at affald opstår",
-            "Brug dine ting længere. Når vi genbruger og reparerer, før ting bliver til affald, kan vi undgå nyt affald.",
-            "Din drikkedunk tager med igen", "Fyld din egen drikkedunk i stedet for at købe endnu en engangsflaske.",
-            "Det bedste affald er det, vi slet ikke skaber."),
-        new("Forberedelse til genbrug", "Gør affald klar til at blive brugt igen",
-            "En ting er blevet til affald. Kontrol, rengøring eller reparation gør den klar til at blive brugt igen.",
-            "En afleveret cykel får nyt liv", "Cyklen var afleveret som affald. Et lappet dæk og et sikkerhedstjek gør den klar igen.",
-            "Tingen er stadig en cykel. Materialet behøver ikke blive lavet om."),
-        new("Genanvendelse", "Brug materialerne i nye produkter",
-            "Materialerne i affaldet bliver behandlet og brugt til at fremstille nye produkter.",
-            "Glas bliver til nyt glas", "Sorterede glasflasker smeltes om, så glasset kan bruges i nye produkter.",
-            "Genbrug beholder tingen. Genanvendelse bruger materialet."),
-        new("Anden nyttiggørelse", "Udnyt affaldet på en anden måde",
-            "Affald kan gøre anden nytte, for eksempel erstatte brændsel og give el og varme, uden at materialet genanvendes.",
-            "Restaffald giver varme", "Egnet affald, der ikke kan genanvendes, kan forbrændes med energiudnyttelse.",
-            "Energi er også en ressource, men se først, om tingen eller materialet kan bruges igen."),
-        new("Bortskaffelse", "Den sidste løsning",
-            "Når affald bortskaffes, får vi ikke materialer eller energi ud af det. Deponering er et eksempel.",
-            "Sikker placering på et deponi", "Affald, der skal deponeres, afleveres og håndteres efter de regler, der gælder for det.",
-            "Voksne og fagfolk skal sørge for, at affaldet bliver håndteret sikkert.")
-    ];
-
 }

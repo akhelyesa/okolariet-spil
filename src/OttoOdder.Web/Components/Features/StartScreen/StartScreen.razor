@@ -1,6 +1,9 @@
 @page "/"
 @rendermode InteractiveServer
 
+@using OttoOdder.Web.ApiClients
+@inject ContentApiClient ContentApi
+
 <PageTitle>GenbrugsByen</PageTitle>
 <main class="welcome-page">
     <AmbientBackdrop />
@@ -10,10 +13,35 @@
         <h1>Velkommen til GenbrugsByen</h1>
         <p>Lær noget nyt. Prøv en quiz. Giv tingene en chance mere.</p>
         <nav class="welcome-choices" aria-label="Vælg aktivitet">
-            <a href="/info">Lær mere <span>Opdag byens emner →</span></a>
-            <a href="/quizzer">Quiz <span>Spil med Otto →</span></a>
-            <a href="/affaldshierarki">Affaldshierarkiet <span>Giv tingene nyt liv →</span></a>
+            <a href="/info">Lær mere</a>
+            <a href="/quizzer">Quiz</a>
+            @if (_hierarchyTitle is not null)
+            {
+                <a href="/affaldshierarki">@_hierarchyTitle</a>
+            }
         </nav>
         <a class="welcome-ranking-link" href="/leaderboard">Se ugens scoreboard <span aria-hidden="true">→</span></a>
     </div>
 </main>
+
+@code {
+    private string? _hierarchyTitle;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var pages = await ContentApi.GetPublicWasteHierarchiesAsync();
+            _hierarchyTitle = pages.FirstOrDefault()?.Title;
+        }
+        catch (HttpRequestException)
+        {
+        }
+        catch (TaskCanceledException)
+        {
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+    }
+}

@@ -1,0 +1,99 @@
+﻿@page "/admin/affaldshierarki"
+
+@using OttoOdder.Web.ApiClients
+@using OttoOdder.Web.Models
+@using OttoOdder.Web.Services
+@inject AdminSession Session
+@inject NavigationManager Navigation
+@inject ContentApiClient ContentApi
+
+<PageTitle>Administrer affaldshierarkiet</PageTitle>
+
+<div class="admin">
+    <div class="admin__wrap">
+        <header class="admin__header">
+            <h1 class="admin__title">Administrer affaldshierarkiet</h1>
+            <a class="admin__btn" href="/admin/affaldshierarki/new">Opret affaldshierarki</a>
+        </header>
+
+        @if (_isLoading)
+        {
+            <p class="admin__message">Henter affaldshierarkiet...</p>
+        }
+        else if (_error is not null)
+        {
+            <p class="admin__alert" role="alert">@_error</p>
+            <button type="button" class="admin__btn admin__btn--secondary" @onclick="LoadPagesAsync">
+                Prøv igen
+            </button>
+        }
+        else if (_pages.Count == 0)
+        {
+            <p class="admin__message">Der er endnu intet affaldshierarki.</p>
+        }
+        else
+        {
+            <div class="admin__table-wrap">
+                <table class="admin__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Titel</th>
+                            <th scope="col">Handling</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in _pages)
+                        {
+                            <tr @key="item.Id">
+                                <td>@item.Title</td>
+                                <td>
+                                    <a href="@($"/admin/affaldshierarki/{item.Id}/edit")">Rediger</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<WasteHierarchySummaryDto> _pages = [];
+    private string? _error;
+    private bool _isLoading = true;
+
+    protected override Task OnInitializedAsync()
+    {
+        if (!Session.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/admin/login");
+            return Task.CompletedTask;
+        }
+
+        return LoadPagesAsync();
+    }
+
+    private async Task LoadPagesAsync()
+    {
+        _isLoading = true;
+        _error = null;
+
+        try
+        {
+            _pages = await ContentApi.GetAllWasteHierarchiesAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Affaldshierarkiet kunne ikke hentes.";
+        }
+        catch (TaskCanceledException)
+        {
+            _error = "Det tog for lang tid at hente affaldshierarkiet.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}
