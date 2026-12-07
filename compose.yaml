@@ -70,6 +70,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__ContentDatabase: "Server=content-db,1433;Database=OttoOdderContent;User Id=sa;Password=${CONTENT_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      DAPR_HTTP_ENDPOINT: http://contentservice-dapr:3500
+      DAPR_GRPC_ENDPOINT: http://contentservice-dapr:50001
       Jwt__Key: ${JWT_KEY:?Angiv JWT_KEY}
       Jwt__Issuer: OttoOdder.AuthService
       Jwt__Audience: OttoOdder.AdminApi
@@ -165,6 +167,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__StatisticsDatabase: "Server=statistics-db,1433;Database=OttoOdderStatistics;User Id=sa;Password=${STATISTICS_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      DAPR_HTTP_ENDPOINT: http://statisticsservice-dapr:3500
+      DAPR_GRPC_ENDPOINT: http://statisticsservice-dapr:50001
       Database__ApplyMigrations: "true"
       ASPNETCORE_HTTPS_PORTS: "8443"
       DisableHttpsRedirection: "true"
@@ -192,7 +196,8 @@ services:
 
   contentservice-dapr:
     image: daprio/daprd:1.16.0
-    # Include the sidecar when Watchtower updates its shared-network service.
+    restart: unless-stopped
+    # Use Docker DNS instead of sharing the application's network namespace.
     labels:
       com.centurylinklabs.watchtower.enable: "true"
       com.centurylinklabs.watchtower.no-pull: "true"
@@ -200,8 +205,12 @@ services:
       - "./daprd"
       - "-app-id"
       - "contentservice"
+      - "-app-channel-address"
+      - "contentservice"
       - "-app-port"
       - "8080"
+      - "-dapr-listen-addresses"
+      - "0.0.0.0"
       - "-dapr-http-port"
       - "3500"
       - "-components-path"
@@ -213,11 +222,11 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
-    network_mode: "service:contentservice"
 
   statisticsservice-dapr:
     image: daprio/daprd:1.16.0
-    # Include the sidecar when Watchtower updates its shared-network service.
+    restart: unless-stopped
+    # Use Docker DNS instead of sharing the application's network namespace.
     labels:
       com.centurylinklabs.watchtower.enable: "true"
       com.centurylinklabs.watchtower.no-pull: "true"
@@ -225,8 +234,12 @@ services:
       - "./daprd"
       - "-app-id"
       - "statisticsservice"
+      - "-app-channel-address"
+      - "statisticsservice"
       - "-app-port"
       - "8080"
+      - "-dapr-listen-addresses"
+      - "0.0.0.0"
       - "-dapr-http-port"
       - "3500"
       - "-components-path"
@@ -238,7 +251,6 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
-    network_mode: "service:statisticsservice"
 
 volumes:
   auth-data:
